@@ -1,0 +1,20 @@
+
+# Python / Node / Playwright
+*.pyc
+.DS_Store
+.RData
+.Rhistory
+.Rproj.user
+.Rproj.user/
+.Ruserdata
+.pytest_cache/
+.venv/
+DeckForge-standalone/
+__pycache__/
+build/
+coverage/
+dist/
+node_modules/
+playwright-report/
+test-results/
+venv/

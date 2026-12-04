@@ -1,0 +1,33 @@
+Package: DeckForge
+Title: All Teach All Learn Interactive Presentation
+Version: 1.0.0
+Authors@R:
+    person(
+      given = "Presenter",
+      family = "Baars",
+      email = "Presenterbaars@gmail.com",
+      role = c("aut", "cre")
+    )
+Description: An interactive 45-minute All Teach All Learn (DeckForge) presentation
+    package built on the Taiga triple-format delivery model (Shiny, Quarto, and
+    standalone HTML). Starts in the Acme Corp DeckForge PowerPoint aesthetic and
+    gradually morphs colours and visual tokens into the Taiga Lumen and Neue
+    design languages, with locally bundled standalone HTML demos and live
+    sibling Shiny app launchers (including RockShiny + Creator with B.B. King
+    and Toto songs).
+License: MIT + file LICENSE
+Encoding: UTF-8
+Roxygen: list(markdown = TRUE)
+RoxygenNote: 8.0.0
+Depends:
+    R (>= 4.1.0)
+Imports:
+    htmltools,
+    processx,
+    shiny (>= 1.7.0),
+    utils
+Suggests:
+    pkgload,
+    testthat (>= 3.0.0)
+Config/testthat/edition: 3
+Config/roxygen2/version: 8.0.0
