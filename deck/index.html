@@ -1,0 +1,1148 @@
+<!DOCTYPE html>
+<html lang="en" data-phase="pptx-cover" data-dark="false">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>All Teach All Learn — Ana Lima · Acme Corp</title>
+  <link rel="stylesheet" href="css/deck.css">
+</head>
+<body>
+  <!-- Morphing Ambient Layers (aconteceR glows + Neue precision dot-grid) -->
+  <div class="ambient-glow" aria-hidden="true"></div>
+  <div class="ambient-dots" aria-hidden="true"></div>
+
+  <!-- Top Chrome (auto-hidden on Slide 1 for literal DeckForge.pptx authenticity) -->
+  <header class="deck-topbar is-hidden" id="deckTopbar">
+    <div class="brand-mark">
+      <img src="assets/brand/Acme-logo-color.png" alt="Acme Corp" class="brand-logo brand-logo-color">
+      <img src="assets/brand/Acme-logo-white.png" alt="Acme Corp" class="brand-logo brand-logo-white">
+      <span class="track-badge is-work" id="trackBadge">PART I · WORK</span>
+      <div class="era-pill"><span class="era-dot"></span><span id="eraLabel">DeckForge · PPTX</span></div>
+    </div>
+    <div class="topbar-controls">
+      <button type="button" class="hud-btn timer-btn" id="btnTimer" title="Start / Pause 45-min timer (T) · Double-click to reset">▶ 45:00</button>
+      <button type="button" class="hud-btn" id="btnNotes" title="Toggle Speaker Notes (N)">Notes <span style="opacity:.6">N</span></button>
+      <button type="button" class="hud-btn" id="btnOverview" title="Slide Overview Grid (G)">Grid <span style="opacity:.6">G</span></button>
+      <button type="button" class="hud-btn" id="btnFullscreen" title="Fullscreen (F)">⛶</button>
+    </div>
+  </header>
+
+  <main class="deck-stage" id="deckStage">
+
+    <!-- ====================================================================
+         SLIDE 1: LITERAL DeckForge.PPTX COVER
+         ==================================================================== -->
+    <section class="slide slide-pptx-cover is-active"
+             data-phase="pptx-cover" data-era="DeckForge · PPTX" data-track="work" data-time="1 min"
+             data-short-title="All Teach All Learn — Cover"
+             data-notes="<strong>00:00 – 01:00 · Pure Acme Corp DeckForge Cover.</strong> Starts inside the exact <code>DeckForge.pptx</code> cover. Introduce yourself (<strong>Ana Lima</strong>) and press <strong>T</strong> to start the 45-minute clock. Every demo in this deck is a standalone HTML file (or screenshot) that opens instantly in the Theatre — no servers needed.">
+      <div class="pptx-cover-wrap">
+        <img src="assets/brand/Acme-cover.jpg" alt="" class="pptx-cover-bg">
+        <div class="pptx-cover-scrim"></div>
+        <img src="assets/brand/Acme-logo-color.png" alt="Acme Corp" class="pptx-cover-logo">
+
+        <div class="pptx-cover-title-block">
+          <h1>All Teach All Learn</h1>
+          <p>From Static Outputs to Living Instruments &nbsp;·&nbsp; Ana Lima</p>
+        </div>
+
+        <div class="pptx-cover-date">20 Nov 2026</div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         SLIDE 2: LITERAL DeckForge.PPTX AGENDA — WORK (34m) vs AFTER-HOURS LAB (11m)
+         ==================================================================== -->
+    <section class="slide slide-pptx-agenda"
+             data-phase="pptx-agenda" data-era="DeckForge · PPTX" data-track="work" data-time="2 min"
+             data-short-title="Agenda — Work (34m) & Lab (11m)"
+             data-notes="<strong>01:00 – 03:00 · Clear Split: Work (34 min) vs. After-Hours Lab (11 min).</strong> Emphasize that three-quarters of our time focuses directly on clinical trial storytelling, design systems, and our 4-generation clinical analytics evolution — followed by a short After-Hours Lab showing how those exact engines sparked personal projects.">
+      <div class="pptx-agenda-grid">
+        <aside class="pptx-agenda-rail">
+          <img src="assets/brand/Acme-agenda-bar.jpg" alt="" class="pptx-agenda-rail-bg">
+          <h2>AGENDA</h2>
+          <p style="font-size:21px; line-height:1.45; opacity:.95; margin:0 0 18px;">
+            <strong>Part I · Clinical Work</strong> (34 min)<br>
+            <strong>Part II · After-Hours Lab</strong> (11 min)
+          </p>
+          <p style="font-size:15px; opacity:.88; margin:0; font-family:var(--font-mono);">
+            100% Live Demos · Click any row to jump
+          </p>
+        </aside>
+
+        <div class="pptx-agenda-body">
+          <div class="agenda-group-hdr work">Part I · Clinical &amp; Enterprise Work · 34 min</div>
+
+          <button type="button" class="agenda-row" data-jump="3">
+            <span class="agenda-num">01</span>
+            <div>
+              <div class="agenda-title">The Connecting Thread</div>
+              <div class="agenda-desc">One front-end, three formats — and how every project connects</div>
+            </div>
+            <span class="agenda-time">3 min</span>
+          </button>
+
+          <button type="button" class="agenda-row" data-jump="4">
+            <span class="agenda-num">02</span>
+            <div>
+              <div class="agenda-title">lumenJourney &amp; taiga-design-system</div>
+              <div class="agenda-desc">CDISC ADaM study stories + Lumen &amp; Neue R design system</div>
+            </div>
+            <span class="agenda-time">10 min</span>
+          </button>
+
+          <button type="button" class="agenda-row" data-jump="6">
+            <span class="agenda-num">03</span>
+            <div>
+              <div class="agenda-title">teal → teal_neue → BlockR → tealdeck</div>
+              <div class="agenda-desc">Unified ADaM instruments, visual R/SAS blocks &amp; CDISC ARD</div>
+            </div>
+            <span class="agenda-time">17 min</span>
+          </button>
+
+          <button type="button" class="agenda-row" data-jump="10">
+            <span class="agenda-num">04</span>
+            <div>
+              <div class="agenda-title">QuantSkill</div>
+              <div class="agenda-desc">Adaptive IRT skill measurement across 12 pharma &amp; tech domains</div>
+            </div>
+            <span class="agenda-time">4 min</span>
+          </button>
+
+          <div class="agenda-group-hdr leisure">Part II · After-Hours R&amp;D Lab · 11 min</div>
+
+          <button type="button" class="agenda-row" data-jump="11">
+            <span class="agenda-num">05</span>
+            <div>
+              <div class="agenda-title">WorldWrapped · PolyglotR · Voice DSP · RockShiny · Everyday Labs</div>
+              <div class="agenda-desc">Personal labs reusing work engines — plus live mobile portability</div>
+            </div>
+            <span class="agenda-time">11 min</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         SLIDE 3: THE CONNECTING THREAD UP FRONT (PURE Acme PPTX)
+         ==================================================================== -->
+    <section class="slide"
+             data-phase="pptx-content" data-era="DeckForge · PPTX" data-track="work" data-time="3 min"
+             data-short-title="How Every Project Connects"
+             data-notes="<strong>03:00 – 06:00 · The Lineage Map Up Front.</strong> Still in crisp corporate PPTX white. Show how nothing was built in isolation: every clinical work project directly produced the next layer, and every after-hours lab reused a work engine — all powered by <strong>Shiny · Quarto · Standalone HTML</strong>.">
+      <div class="slide-inner">
+        <div>
+          <div class="pptx-rule"></div>
+          <h2 class="h-title">How Every Project Connects</h2>
+          <p class="lede" style="margin-top:6px;">One shared R architecture — clinical work on the left, after-hours spin-offs on the right.</p>
+        </div>
+
+        <div class="lineage-grid">
+          <div class="lineage-box work">
+            <div style="font-family:var(--font-mono); font-size:13.5px; font-weight:800; color:#0a6f66; letter-spacing:.07em; text-transform:uppercase;">
+              Part I · Clinical &amp; Enterprise Work
+            </div>
+            <div class="lineage-chain">
+              <div class="l-node accent-teal">lumenJourney<small>ADaM Story</small></div>
+              <span class="l-arrow">→</span>
+              <div class="l-node accent-teal">taiga<small>Lumen + Neue</small></div>
+            </div>
+            <div class="lineage-chain" style="margin-top:12px;">
+              <div class="l-node">teal<small>Base</small></div>
+              <span class="l-arrow">→</span>
+              <div class="l-node accent-teal">teal_neue<small>Instrument</small></div>
+              <span class="l-arrow">→</span>
+              <div class="l-node accent-teal">BlockR<small>R ↔ SAS</small></div>
+              <span class="l-arrow">→</span>
+              <div class="l-node accent-teal">tealdeck<small>CDISC ARD</small></div>
+            </div>
+            <div class="lineage-chain" style="margin-top:12px;">
+              <div class="l-node accent-teal">QuantSkill<small>12-Domain Adaptive IRT</small></div>
+            </div>
+          </div>
+
+          <div class="lineage-box leisure">
+            <div style="font-family:var(--font-mono); font-size:13.5px; font-weight:800; color:#b83c0c; letter-spacing:.07em; text-transform:uppercase;">
+              Part II · After-Hours Lab Spin-Offs
+            </div>
+            <div class="lineage-chain">
+              <div class="l-node">lumenJourney</div>
+              <span class="l-arrow">→</span>
+              <div class="l-node accent-orange">WorldWrapped<small>from spotifyanalytics</small></div>
+            </div>
+            <div class="lineage-chain" style="margin-top:10px;">
+              <div class="l-node">QuantSkill</div>
+              <span class="l-arrow">→</span>
+              <div class="l-node accent-orange">PolyglotR<small>Tone DSP</small></div>
+              <span class="l-arrow">→</span>
+              <div class="l-node accent-orange">RockShiny<small>+ Creator</small></div>
+            </div>
+            <div class="lineage-chain" style="margin-top:10px;">
+              <div class="l-node">taiga + modules</div>
+              <span class="l-arrow">→</span>
+              <div class="l-node accent-orange">aconteceR · moradiaR · comerHoje · DirectoR</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid-3">
+          <div style="padding:14px 18px; border-left:4px solid #0e8f83; background:#f7fafa;">
+            <strong style="font-size:19px; color:#101820;">Shiny</strong>
+            <div style="font-size:16px; color:#3d4752;">Live R, SQLite, ARD &amp; team servers</div>
+          </div>
+          <div style="padding:14px 18px; border-left:4px solid #6c1d45; background:#faf7f9;">
+            <strong style="font-size:19px; color:#101820;">Quarto</strong>
+            <div style="font-size:16px; color:#3d4752;">Same front-end inside clinical reports</div>
+          </div>
+          <div style="padding:14px 18px; border-left:4px solid #ff671f; background:#fff8f5;">
+            <strong style="font-size:19px; color:#101820;">Standalone HTML</strong>
+            <div style="font-size:16px; color:#3d4752;">Zero-server, offline, instant email share</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         SLIDE 4: WORK FOCUS 1 — LUMENJOURNEY (GENTLE MORPH: LUMEN PAPER)
+         ==================================================================== -->
+    <section class="slide"
+             data-phase="lumen-paper" data-era="MORPHING · LUMEN PAPER" data-track="work" data-time="6 min"
+             data-short-title="lumenJourney — Clinical Study Story"
+             data-notes="<strong>06:00 – 12:00 · Deep Focus: lumenJourney (6 min + Live Demo).</strong> First gentle visual morph — staying warm &amp; light in Taiga Lumen Paper. Walk through the clinical impact: analysts use <code>teal</code>, leadership needs an interactive plain-language story where every dot is a patient and stats recompute offline. Press <strong>D</strong> for the live Oncology Study Story!">
+      <div class="slide-inner">
+        <div class="split-2">
+          <div style="display:flex; flex-direction:column; gap:15px;">
+            <span class="eyebrow-badge">Part I · Clinical Storytelling</span>
+            <h2 class="h-display"><span class="grad-text">lumenJourney</span></h2>
+            <p class="lede">
+              The same validated CDISC ADaM trial — told for clinicians &amp; leadership.
+            </p>
+
+            <ul class="feat-list">
+              <li><span class="feat-bullet">1</span><div><strong>Unified ADaM Pipeline:</strong> Exploratory, safety &amp; efficacy templates behind strict data contracts.</div></li>
+              <li><span class="feat-bullet">2</span><div><strong>Every Dot Is a Patient:</strong> Interactive cohort narrative — click any patient dot for their full record.</div></li>
+              <li><span class="feat-bullet">3</span><div><strong>Zero-Server Stats:</strong> Kaplan-Meier &amp; safety rates recompute offline in a 1 MB HTML file.</div></li>
+            </ul>
+
+            <div class="stat-strip">
+              <div class="stat-chip"><span class="stat-val">1.0 MB</span><span class="stat-lbl">Offline HTML</span></div>
+              <div class="stat-chip"><span class="stat-val">3 Formats</span><span class="stat-lbl">Shiny · QMD · HTML</span></div>
+              <div class="stat-chip"><span class="stat-val">ADaM</span><span class="stat-lbl">Parquet · SAS · CSV</span></div>
+            </div>
+
+            <div class="btn-row">
+              <button type="button" class="btn btn-primary"
+                      data-demo="demos/lumen-story.html"
+                      data-demo-title="lumenJourney — Oncology Clinical Study Story">
+                <span class="btn-icon">▶</span> Launch Study Story <span class="kbd">D</span>
+              </button>
+              <a class="btn" href="demos/lumen-story.html" target="_blank" rel="noopener">New Tab ↗</a>
+            </div>
+          </div>
+
+          <div style="display:flex; flex-direction:column; gap:12px;">
+            <div class="media-frame">
+              <div class="media-chrome">
+                <div class="chrome-dots"><span></span><span></span><span></span></div>
+                <span>lumenJourney · Oncology Study Story</span>
+                <span>Lumen Paper</span>
+              </div>
+              <img src="assets/shots/lumen-overview.png" alt="lumenJourney study story overview" style="max-height:35vh;">
+              <div class="media-overlay-cta">
+                <button type="button" class="btn btn-primary btn-sm"
+                        data-demo="demos/lumen-story.html"
+                        data-demo-title="lumenJourney — Oncology Clinical Study Story">▶ Live Demo</button>
+              </div>
+            </div>
+            <div class="media-frame" style="box-shadow:none;">
+              <img src="assets/shots/lumen-efficacy.png" alt="lumenJourney efficacy visualization" style="max-height:17vh;">
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         SLIDE 5: WORK FOCUS 2 — TAIGA DESIGN SYSTEM (ALL IMAGES INLINED!)
+         ==================================================================== -->
+    <section class="slide"
+             data-phase="lumen-day" data-era="TAIGA · DESIGN SYSTEM" data-track="work" data-time="4 min"
+             data-short-title="taiga — Lumen & Neue Design System"
+             data-notes="<strong>12:00 – 16:00 · taiga-design-system (4 min).</strong> One R package codifying two visual voices: <strong>Lumen</strong> for stories &amp; assessments, <strong>Neue</strong> for high-density clinical review instruments. Both Styleguides now have every single screenshot embedded inline — press <strong>D</strong> for Neue Guide or click Lumen Guide!">
+      <div class="slide-inner">
+        <div style="display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:12px;">
+          <div>
+            <span class="eyebrow-badge">Part I · Codified R Package</span>
+            <h2 class="h-title" style="margin-top:6px;"><span class="grad-text">taiga</span> — Two Voices, One System</h2>
+          </div>
+          <div class="btn-row" style="margin:0;">
+            <button type="button" class="btn btn-primary btn-sm"
+                    data-demo="demos/taiga-neue.html"
+                    data-demo-title="Taiga · Neue Styleguide (All Images Embedded)">▶ Neue Guide <span class="kbd">D</span></button>
+            <button type="button" class="btn btn-sm"
+                    data-demo="demos/taiga-lumen.html"
+                    data-demo-title="Taiga · Lumen Styleguide (All Images Embedded)">▶ Lumen Guide</button>
+            <button type="button" class="btn btn-sm"
+                    data-demo="demos/taiga-tokens.html"
+                    data-demo-title="Taiga · Token & WCAG Audit">▶ Tokens</button>
+          </div>
+        </div>
+
+        <div class="split-2-even">
+          <div class="voice-card is-lumen">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <span style="font-family:var(--font-mono); font-size:13px; letter-spacing:.08em; text-transform:uppercase; color:#a5b4fc;">Storytelling &amp; Comms</span>
+              <span style="font-family:var(--font-mono); font-size:12.5px; padding:4px 10px; border-radius:999px; background:rgba(255,255,255,0.10);">glass · 24px</span>
+            </div>
+            <h3 style="margin:0; font-size:44px; letter-spacing:-0.04em; background:linear-gradient(100deg,#60a5fa,#a855f7,#ec4899); -webkit-background-clip:text; background-clip:text; color:transparent;">Lumen</h3>
+            <p style="margin:0; font-size:19px; line-height:1.45; color:#d0d8ee;">
+              Cinematic, high-contrast, glass-driven — built for study stories, executive briefings &amp; assessments.
+            </p>
+            <div class="swatch-row">
+              <span class="swatch" style="background:#000000"></span>
+              <span class="swatch" style="background:#fbfbfd"></span>
+              <span class="swatch" style="background:#0071e3"></span>
+              <span class="swatch" style="background:#7c3aed"></span>
+              <span class="swatch" style="background:#db2777"></span>
+            </div>
+          </div>
+
+          <div class="voice-card is-neue" style="border:2px solid #0e8f83;">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <span style="font-family:var(--font-mono); font-size:13px; letter-spacing:.08em; text-transform:uppercase; color:#0a6f66; font-weight:800;">Clinical Enterprise Core</span>
+              <span style="font-family:var(--font-mono); font-size:12.5px; padding:4px 10px; border-radius:6px; background:#e2f3f0; color:#0a6f66; font-weight:700;">dot-grid · 8px</span>
+            </div>
+            <h3 style="margin:0; font-size:44px; letter-spacing:-0.02em; color:#0f1720;">Neue</h3>
+            <p style="margin:0; font-size:19px; line-height:1.45; color:#34414d;">
+              Minimalist, high-density precision for clinical review — calm light/dark palettes, section tints &amp; <code>bslib</code> bridge.
+            </p>
+            <div class="swatch-row">
+              <span class="swatch" style="background:#f3f5f6"></span>
+              <span class="swatch" style="background:#0f1720"></span>
+              <span class="swatch" style="background:#0e8f83"></span>
+              <span class="swatch" style="background:#3a62c9"></span>
+              <span class="swatch" style="background:#b4572c"></span>
+              <span class="swatch" style="background:#2b8753"></span>
+              <span class="swatch" style="background:#7650b6"></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid-4">
+          <div class="card card-tight"><strong style="font-size:17px;">CSS + R Tokens</strong><div style="font-size:15px; color:var(--ink-2); margin-top:3px;"><code>neue-tokens.css</code> &amp; <code>bslib</code></div></div>
+          <div class="card card-tight"><strong style="font-size:17px;">WCAG Audited</strong><div style="font-size:15px; color:var(--ink-2); margin-top:3px;">Verified AA / AAA contrast</div></div>
+          <div class="card card-tight"><strong style="font-size:17px;">Triple Delivery</strong><div style="font-size:15px; color:var(--ink-2); margin-top:3px;">Shiny · Quarto · HTML</div></div>
+          <div class="card card-tight"><strong style="font-size:17px;">Entering Neue</strong><div style="font-size:15px; color:var(--accent-ink); margin-top:3px; font-weight:700;">Clinical evolution next →</div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         SLIDE 6: WORK FOCUS 3 — CLINICAL EVOLUTION MAP (MORPH INTO NEUE!)
+         ==================================================================== -->
+    <section class="slide"
+             data-phase="neue-bridge" data-era="TAIGA · NEUE INSTRUMENT" data-track="work" data-time="3 min"
+             data-short-title="Evolution — teal → tealdeck"
+             data-notes="<strong>16:00 – 19:00 · Clinical Analytics Evolution (17-min core block).</strong> Notice the slide just snapped into crisp Taiga Neue dot-grid &amp; clinical teal. Walk through how each generation solved one concrete clinical bottleneck without sacrificing regulatory reproducibility.">
+      <div class="slide-inner">
+        <span class="eyebrow-badge">Part I · Clinical Analytics Core · 17 Minutes</span>
+        <h2 class="h-title"><code>teal</code> → <code>teal_neue</code> → <code>BlockR</code> → <code>tealdeck</code></h2>
+        <p class="lede">Four generations — removing clinical reporting friction while keeping 100% reproducible code.</p>
+
+        <div class="evo-track">
+          <div class="card evo-card card-hover" data-jump="7">
+            <span class="evo-step" style="background:#e5e7eb; color:#374151;">Gen 1 · Boilerplate</span>
+            <h3>teal</h3>
+            <!-- Classic Bootstrap 3 standard teal boilerplate representation -->
+            <div class="teal-boilerplate-mock" aria-label="Standard boilerplate teal UI">
+              <div class="tbm-nav">
+                <span class="tbm-brand">teal app</span>
+                <span class="tbm-tab">Safety</span>
+                <span class="tbm-tab-dim">Efficacy</span>
+              </div>
+              <div class="tbm-body">
+                <div class="tbm-main">
+                  <div class="tbm-bar blue"></div>
+                  <div class="tbm-bar" style="width:92%"></div>
+                  <div class="tbm-bar" style="width:76%"></div>
+                  <span class="tbm-btn">&lt;/&gt; Show R Code</span>
+                </div>
+                <div class="tbm-filter">
+                  <div class="tbm-filter-hdr">Filter Panel</div>
+                  <div class="tbm-bar" style="width:88%"></div>
+                  <div class="tbm-bar blue" style="width:60%"></div>
+                </div>
+              </div>
+            </div>
+            <p>Partner Co's trusted base — reproducible R modules, default Bootstrap UI, separate apps.</p>
+            <div class="evo-pill-list"><span class="mini-tag">CDISC ADaM</span><span class="mini-tag">Show R</span></div>
+          </div>
+
+          <div class="card evo-card card-hover" data-jump="7">
+            <span class="evo-step" style="background:#e2f3f0; color:#0a6f66;">Gen 2</span>
+            <h3>teal_neue</h3>
+            <p>Unified Exploratory, Safety, Efficacy &amp; TLG Catalog with <code>⌘K</code> bar, deep links &amp; plot diffs.</p>
+            <div class="evo-pill-list"><span class="mini-tag">⌘K Bar</span><span class="mini-tag">Dark Mode</span></div>
+          </div>
+
+          <div class="card evo-card card-hover" data-jump="8">
+            <span class="evo-step" style="background:#dbeafe; color:#1d4ed8;">Gen 3</span>
+            <h3>BlockR</h3>
+            <p>Drag-and-drop TLG blocks on top of <code>teal_neue</code> with live row counts &amp; <strong>R ↔ SAS</strong> code.</p>
+            <div class="evo-pill-list"><span class="mini-tag">Visual Blocks</span><span class="mini-tag">R ↔ SAS</span></div>
+          </div>
+
+          <div class="card evo-card card-hover" data-jump="9">
+            <span class="evo-step" style="background:#d1fae5; color:#047857;">Gen 4</span>
+            <h3>tealdeck</h3>
+            <p><strong>CDISC ARD</strong> (<code>{cards}</code> + <code>{gtsummary}</code>) + swipeable <strong>R v1 / R v2.0 / SAS</strong> Code Deck.</p>
+            <div class="evo-pill-list"><span class="mini-tag">{cards} ARD</span><span class="mini-tag">Code Deck</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         SLIDE 7: GEN 1 -> GEN 2 — TEAL_NEUE (SCREENS)
+         ==================================================================== -->
+    <section class="slide"
+             data-phase="neue-light" data-era="TAIGA · NEUE LIGHT" data-track="work" data-time="4 min"
+             data-short-title="teal → teal_neue — Live Instrument"
+             data-notes="<strong>19:00 – 23:00 · Gen 2: teal_neue (4 min).</strong> Press <strong>D</strong> to open the <code>teal_neue</code> screens full-size inside the Theatre, or flip through the 4 screenshot tabs on the right.">
+      <div class="slide-inner">
+        <div class="split-2">
+          <div style="display:flex; flex-direction:column; gap:15px;">
+            <span class="eyebrow-badge">Gen 1 → Gen 2 · Taiga Neue</span>
+            <h2 class="h-display">teal_neue</h2>
+            <p class="lede">Still recognisably <code>teal</code> — built like a precision clinical instrument.</p>
+
+            <ul class="feat-list">
+              <li><span class="feat-bullet">1</span><div><strong>One Unified Pipeline:</strong> Exploratory, Safety, Efficacy &amp; full <strong>TLG Catalog</strong> on cached ADaM.</div></li>
+              <li><span class="feat-bullet">2</span><div><strong><code>⌘K</code> Command &amp; Deep Links:</strong> Jump to any output in 2 keystrokes; share exact filter URLs.</div></li>
+              <li><span class="feat-bullet">3</span><div><strong>Plot Pin Diffs &amp; Dark Mode:</strong> Compare versions side-by-side with semantic section tints.</div></li>
+            </ul>
+
+            <div class="btn-row">
+              <button type="button" class="btn btn-primary"
+                      data-demo="assets/shots/teal-neue-home.jpg"
+                      data-demo-kind="image"
+                      data-demo-title="teal_neue — Modern Clinical Instrument (Screens)">
+                <span class="btn-icon">▶</span> View teal_neue Screens <span class="kbd">D</span>
+              </button>
+            </div>
+          </div>
+
+          <div data-shot-group>
+            <div class="tab-bar">
+              <button type="button" class="tab-btn active" data-shot-tab="assets/shots/teal-neue-home.jpg" data-shot-caption="Study at a Glance · Unified ADaM Home">Home</button>
+              <button type="button" class="tab-btn" data-shot-tab="assets/shots/teal-neue-cmd.jpg" data-shot-caption="⌘K Command Bar · Reach any module or TLG">⌘K Bar</button>
+              <button type="button" class="tab-btn" data-shot-tab="assets/shots/teal-neue-catalog.jpg" data-shot-caption="TLG Catalog · Reproducible outputs">TLG Catalog</button>
+              <button type="button" class="tab-btn" data-shot-tab="assets/shots/teal-neue-dark.jpg" data-shot-caption="Calm Taiga Neue Dark Mode">Dark Mode</button>
+            </div>
+            <div class="media-frame">
+              <div class="media-chrome">
+                <div class="chrome-dots"><span></span><span></span><span></span></div>
+                <span data-shot-caption>Study at a Glance · Unified ADaM Home</span>
+                <span>teal_neue</span>
+              </div>
+              <img data-shot-img src="assets/shots/teal-neue-home.jpg" alt="teal_neue interface preview">
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         SLIDE 8: GEN 3 — BLOCKR (SCREENS)
+         ==================================================================== -->
+    <section class="slide"
+             data-phase="neue-dark" data-era="TAIGA · NEUE DARK" data-track="work" data-time="5 min"
+             data-short-title="BlockR — Visual R & SAS Canvas"
+             data-notes="<strong>23:00 – 28:00 · Gen 3: BlockR (5 min).</strong> Drag-and-drop visual pipelines on top of <code>teal_neue</code> for non-R reviewers &amp; SAS programmers. Pick any TLG → live editable blocks with row counts → one-click <strong>R + SAS</strong> code (and paste R → blocks!). Press <strong>D</strong> to open the <strong>BlockR</strong> canvas full-size, then flip the R / SAS tabs.">
+      <div class="slide-inner">
+        <div class="split-2">
+          <div style="display:flex; flex-direction:column; gap:15px;">
+            <span class="eyebrow-badge">Gen 3 · Visual Clinical Programming</span>
+            <h2 class="h-display">BlockR</h2>
+            <p class="lede">Drag-and-drop ADaM pipelines — one click to <span style="color:var(--accent-ink);">R &amp; SAS</span>.</p>
+
+            <div class="pipe-flow">
+              <div class="pipe-node"><strong>ADSL · ADAE</strong><span>1,934 rows</span></div>
+              <span class="pipe-arrow">→</span>
+              <div class="pipe-node"><strong>SAFFL='Y'</strong><span>1,586 (-348)</span></div>
+              <span class="pipe-arrow">→</span>
+              <div class="pipe-node"><strong>ACTARM × SOC</strong><span>Grouped</span></div>
+              <span class="pipe-arrow">→</span>
+              <div class="pipe-node"><strong>TLG</strong><span>R + SAS</span></div>
+            </div>
+
+            <ul class="feat-list">
+              <li><span class="feat-bullet">✓</span><div><strong>TLG → Live Blocks:</strong> Edit, bypass or drag filters, derivations &amp; stats with live row counts.</div></li>
+              <li><span class="feat-bullet">✓</span><div><strong>Bidirectional R ↔ SAS:</strong> Generate runnable R + SAS, or paste R code to build blocks.</div></li>
+            </ul>
+
+            <div class="btn-row">
+              <button type="button" class="btn btn-primary"
+                      data-demo="assets/shots/blockr-canvas.jpg"
+                      data-demo-kind="image"
+                      data-demo-title="BlockR — Visual Clinical Canvas (Screens)">
+                <span class="btn-icon">▶</span> View BlockR Canvas <span class="kbd">D</span>
+              </button>
+            </div>
+          </div>
+
+          <div data-shot-group>
+            <div class="tab-bar">
+              <button type="button" class="tab-btn active" data-shot-tab="assets/shots/blockr-canvas.jpg" data-shot-caption="BlockR Canvas · Live TLG blocks with row counts">Canvas</button>
+              <button type="button" class="tab-btn" data-shot-tab="assets/shots/blockr-code-r.jpg" data-shot-caption="Generated R · Clean runnable script">R Code</button>
+              <button type="button" class="tab-btn" data-shot-tab="assets/shots/blockr-code-sas.jpg" data-shot-caption="Translated SAS · Bridging R & SAS teams">SAS Code</button>
+            </div>
+            <div class="media-frame">
+              <div class="media-chrome">
+                <div class="chrome-dots"><span></span><span></span><span></span></div>
+                <span data-shot-caption>BlockR Canvas · Live TLG blocks with row counts</span>
+                <span>BlockR</span>
+              </div>
+              <img data-shot-img src="assets/shots/blockr-canvas.jpg" alt="BlockR drag and drop canvas">
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         SLIDE 9: GEN 4 — TEALDECK (STANDALONE HTML)
+         ==================================================================== -->
+    <section class="slide"
+             data-phase="neue-emerald" data-era="TAIGA · NEUE ARD" data-track="work" data-time="6 min"
+             data-short-title="tealdeck — Full ARD, TLG & SAS (Live)"
+             data-notes="<strong>28:00 – 34:00 · Gen 4: tealdeck — FLAGSHIP DEMO (6 min!).</strong> Press <strong>D</strong> to open the standalone <code>tealdeck</code> HTML and walk through a table, the <code>{cards}</code> ARD, and the <strong>R v1 → R v2.0 → SAS</strong> Code Deck.">
+      <div class="slide-inner">
+        <div class="split-2">
+          <div style="display:flex; flex-direction:column; gap:15px;">
+            <span class="eyebrow-badge">Gen 4 · Pharmaverse CDISC ARD</span>
+            <h2 class="h-display"><span class="grad-text">tealdeck</span></h2>
+            <p class="lede">CDISC Analysis Results Datasets (<code>{cards}</code> + <code>{gtsummary}</code>) &amp; 3-way Code Deck.</p>
+
+            <ul class="feat-list">
+              <li><span class="feat-bullet">✓</span><div><strong>ARD-Native Tables:</strong> Decouples statistical results (<code>{cards}</code>) from display (<code>{gtsummary}</code>).</div></li>
+              <li><span class="feat-bullet">✓</span><div><strong>3-Card Code Deck:</strong> Swipe live between <strong>R v1</strong> (<code>rtables</code>), <strong>R v2.0</strong> (<code>ARD</code>), and <strong>SAS</strong>.</div></li>
+              <li><span class="feat-bullet">✓</span><div><strong>Full TLG Catalog:</strong> Every output, ARD &amp; SAS translation — browsable in the standalone HTML build.</div></li>
+            </ul>
+
+            <div class="stat-strip">
+              <div class="stat-chip"><span class="stat-val">3-Way</span><span class="stat-lbl">R v1 · ARD · SAS</span></div>
+              <div class="stat-chip"><span class="stat-val">CDISC</span><span class="stat-lbl">ARD ({cards})</span></div>
+              <div class="stat-chip"><span class="stat-val">Live R</span><span class="stat-lbl">Full TLG Catalog</span></div>
+            </div>
+
+            <div class="btn-row">
+              <button type="button" class="btn btn-primary"
+                      data-demo="demos/tealdeck.html"
+                      data-demo-title="tealdeck — ARD, TLG Catalog & R/SAS Deck">
+                <span class="btn-icon">▶</span> Launch tealdeck <span class="kbd">D</span>
+              </button>
+              <a class="btn" href="demos/tealdeck.html" target="_blank" rel="noopener">New Tab ↗</a>
+            </div>
+          </div>
+
+          <div class="media-frame">
+            <div class="media-chrome">
+              <div class="chrome-dots"><span></span><span></span><span></span></div>
+              <span>tealdeck · Standalone HTML (1.4 MB)</span>
+              <span>{cards} + {gtsummary}</span>
+            </div>
+            <img src="assets/shots/tealdeck-deck.jpg" alt="tealdeck Code Deck preview">
+            <div class="media-overlay-cta">
+              <button type="button" class="btn btn-primary btn-sm"
+                      data-demo="demos/tealdeck.html"
+                      data-demo-title="tealdeck — ARD, TLG Catalog & R/SAS Deck">▶ Live Demo</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         SLIDE 10: WORK FOCUS 4 — QUANTSKILL
+         ==================================================================== -->
+    <section class="slide"
+             data-phase="lumen-quant" data-era="TAIGA · LUMEN CAPABILITY" data-track="work" data-time="4 min"
+             data-short-title="QuantSkill — Skills, Measured"
+             data-notes="<strong>34:00 – 38:00 · QuantSkill (4 min + Foolproof Offline Demo).</strong> Objective adaptive IRT across 12 clinical &amp; engineering areas with confidence stakes and PDF reports. Press <strong>D</strong> to launch instantly!">
+      <div class="slide-inner">
+        <div class="split-2">
+          <div style="display:flex; flex-direction:column; gap:15px;">
+            <span class="eyebrow-badge">Part I · Capability Measurement</span>
+            <h2 class="h-display"><span class="grad-text">QuantSkill</span></h2>
+            <p class="lede">Skills, measured — replacing generous "7/10" self-ratings with adaptive IRT.</p>
+
+            <ul class="feat-list">
+              <li><span class="feat-bullet">✓</span><div><strong>12 Pharma &amp; Tech Areas:</strong> R, SAS, Git, Shiny, CI/CD, CDISC, Clinical Trials, PK/PD &amp; ICH.</div></li>
+              <li><span class="feat-bullet">✓</span><div><strong>Confidence Calibration:</strong> Multi-step scenarios → <strong>0–10 ± margin of error</strong> + PDF report.</div></li>
+              <li><span class="feat-bullet">✓</span><div><strong>Triple Delivery:</strong> Server-graded keys in Shiny, or foolproof 1.4 MB standalone HTML.</div></li>
+            </ul>
+
+            <div class="btn-row">
+              <button type="button" class="btn btn-primary"
+                      data-demo="demos/quantskill.html"
+                      data-demo-title="QuantSkill — Skills, Measured (Standalone HTML)">
+                <span class="btn-icon">▶</span> Launch QuantSkill <span class="kbd">D</span>
+              </button>
+              <button type="button" class="btn"
+                      data-demo="assets/video/quantskill-launch.mp4"
+                      data-demo-kind="video"
+                      data-demo-title="QuantSkill — 60s Launch Film (Directed by DirectoR)"
+                      data-demo-badge="Bridge to Part II · Made by DirectoR">
+                <span class="btn-icon">🎬</span> 60s Film <span style="opacity:.75; font-size:13px;">(by DirectoR)</span>
+              </button>
+            </div>
+            <div style="font-family:var(--font-mono); font-size:12.5px; color:var(--accent-ink); margin-top:-2px;">
+              ↗ Bridge to Part II: QuantSkill's promo script became <strong>DirectoR</strong>, and its IRT engine became <strong>PolyglotR</strong>.
+            </div>
+          </div>
+
+          <div class="media-frame">
+            <div class="media-chrome">
+              <div class="chrome-dots"><span></span><span></span><span></span></div>
+              <span>QuantSkill · Standalone HTML (1.4 MB)</span>
+              <span>12 Domains · IRT</span>
+            </div>
+            <img src="assets/shots/quantskill-landing.jpg" alt="QuantSkill landing view">
+            <div class="media-overlay-cta">
+              <button type="button" class="btn btn-primary btn-sm"
+                      data-demo="demos/quantskill.html"
+                      data-demo-title="QuantSkill — Skills, Measured">▶ Live Demo</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         SLIDE 11: CLEAN INTERMISSION — PART II: AFTER-HOURS R&D LAB
+         ==================================================================== -->
+    <section class="slide"
+             data-phase="leisure-divider" data-era="PART II · AFTER-HOURS LAB" data-track="leisure" data-time="1 min"
+             data-short-title="Part II — After-Hours R&D Lab"
+             data-notes="<strong>38:00 – 39:00 · Clear Boundary: Work Ends, After-Hours Lab Begins!</strong> Everything so far is built for clinical delivery. Now 10 fast minutes showing how those exact same engines sparked personal R&amp;D projects — whose breakthroughs (pitch DSP, time-of-day colour morphing, mobile OCR) cycle right back into stronger engineering.">
+      <div class="slide-inner" style="text-align:center; align-items:center; gap:24px;">
+        <span class="eyebrow-badge" style="font-size:15px; padding:8px 20px;">Switching Gears · Part II · 10 Minutes</span>
+        <h2 class="h-display">After-Hours <span class="grad-text">R&amp;D Lab</span></h2>
+        <p class="lede" style="max-width:52ch;">
+          Same clinical engines — unleashed on personal curiosity projects.
+        </p>
+
+        <div class="grid-3" style="width:100%; text-align:left;">
+          <div class="card">
+            <div class="eyebrow" style="margin-bottom:6px;">lumenJourney →</div>
+            <h3 style="margin:0 0 6px; font-size:24px;">WorldWrapped</h3>
+            <p style="margin:0; font-size:17px; color:var(--ink-2);">Global Spotify &amp; news scrollytelling (from <code>spotifyanalytics</code>).</p>
+          </div>
+          <div class="card">
+            <div class="eyebrow" style="margin-bottom:6px;">QuantSkill →</div>
+            <h3 style="margin:0 0 6px; font-size:24px;">PolyglotR → RockShiny</h3>
+            <p style="margin:0; font-size:17px; color:var(--ink-2);">10 languages → Mandarin pitch DSP → 3D guitar &amp; karaoke!</p>
+          </div>
+          <div class="card">
+            <div class="eyebrow" style="margin-bottom:6px;">Taiga &amp; Modules →</div>
+            <h3 style="margin:0 0 6px; font-size:24px;">Everyday Labs</h3>
+            <p style="margin:0; font-size:17px; color:var(--ink-2);"><code>aconteceR</code>, <code>moradiaR</code>, <code>comerHoje</code> OCR &amp; <code>DirectoR</code>.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         SLIDE 12: LEISURE 1 — WORLDWRAPPED
+         ==================================================================== -->
+    <section class="slide"
+             data-phase="lumen-twilight" data-era="LAB · LUMEN TWILIGHT" data-track="leisure" data-time="2 min"
+             data-short-title="WorldWrapped — Global Story"
+             data-notes="<strong>WorldWrapped (Quick Offline HTML Demo).</strong> Evolved from a 2.11M-row university dataset (<code>spotifyanalytics</code>) on top of <code>lumenJourney</code>'s scrollytelling engine. Press <strong>D</strong> for a 60-second look!">
+      <div class="slide-inner">
+        <div class="split-2">
+          <div style="display:flex; flex-direction:column; gap:15px;">
+            <span class="eyebrow-badge">After-Hours Lab · lumenJourney Engine</span>
+            <h2 class="h-display"><span class="grad-text">WorldWrapped</span></h2>
+            <p class="lede">Spotify Wrapped for the planet — 583 days across 72 countries.</p>
+
+            <ul class="feat-list">
+              <li><span class="feat-bullet">✓</span><div><strong>Global Charts + 30s Previews:</strong> Evolved from <code>spotifyanalytics</code> (2.11M rows).</div></li>
+              <li><span class="feat-bullet">✓</span><div><strong>Events Lab &amp; News Desk:</strong> Ground News-style outlet framing &amp; market correlations.</div></li>
+              <li><span class="feat-bullet">✓</span><div><strong>100% Local Privacy:</strong> Drop your own Spotify history directly in the browser.</div></li>
+            </ul>
+
+            <div class="btn-row">
+              <button type="button" class="btn btn-primary"
+                      data-demo="demos/worldwrapped.html"
+                      data-demo-title="WorldWrapped — The World, Wrapped">
+                <span class="btn-icon">▶</span> Launch WorldWrapped <span class="kbd">D</span>
+              </button>
+              <a class="btn" href="demos/worldwrapped.html" target="_blank" rel="noopener">New Tab ↗</a>
+            </div>
+          </div>
+
+          <div class="media-frame">
+            <div class="media-chrome">
+              <div class="chrome-dots"><span></span><span></span><span></span></div>
+              <span>WorldWrapped · Standalone HTML (7.8 MB)</span>
+              <span>72 Markets</span>
+            </div>
+            <img src="assets/shots/worldwrapped-hero.jpg" alt="WorldWrapped hero preview">
+            <div class="media-overlay-cta">
+              <button type="button" class="btn btn-primary btn-sm"
+                      data-demo="demos/worldwrapped.html"
+                      data-demo-title="WorldWrapped — The World, Wrapped">▶ Live Demo</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         SLIDE 13: LEISURE 2 — POLYGLOTR
+         ==================================================================== -->
+    <section class="slide"
+             data-phase="lumen-polyglot" data-era="LAB · SUNSET" data-track="leisure" data-time="2 min"
+             data-short-title="PolyglotR — 10 Languages"
+             data-notes="<strong>PolyglotR (Quick Offline HTML Demo).</strong> Rebuilt on <code>QuantSkill</code>'s IRT assessment engine: 10 languages across 90 pairs, RTL Arabic &amp; Hebrew, HSK 1–2, songs &amp; films, 5.3 MB offline HTML + PWA! Press <strong>D</strong> to peek live.">
+      <div class="slide-inner">
+        <div class="split-2">
+          <div style="display:flex; flex-direction:column; gap:15px;">
+            <span class="eyebrow-badge">After-Hours Lab · QuantSkill IRT Engine</span>
+            <h2 class="h-display"><span class="grad-text">PolyglotR</span></h2>
+            <p class="lede">Ten world languages, 90 pairs — running 100% offline.</p>
+
+            <ul class="feat-list">
+              <li><span class="feat-bullet">✓</span><div><strong>10 Languages × 9 Interfaces:</strong> Including right-to-left Arabic &amp; Hebrew + HSK 1–2.</div></li>
+              <li><span class="feat-bullet">✓</span><div><strong>QuantSkill DNA:</strong> Adaptive IRT placement, confidence stakes &amp; radar reports.</div></li>
+              <li><span class="feat-bullet">✓</span><div><strong>Offline HTML &amp; PWA:</strong> Spaced repetition, songs &amp; films in a 5.3 MB file.</div></li>
+            </ul>
+
+            <div class="btn-row">
+              <button type="button" class="btn btn-primary"
+                      data-demo="demos/polyglotr.html"
+                      data-demo-title="PolyglotR — 10 Languages Offline">
+                <span class="btn-icon">▶</span> Launch PolyglotR <span class="kbd">D</span>
+              </button>
+              <a class="btn" href="demos/polyglotr.html" target="_blank" rel="noopener">New Tab ↗</a>
+            </div>
+          </div>
+
+          <div class="media-frame">
+            <div class="media-chrome">
+              <div class="chrome-dots"><span></span><span></span><span></span></div>
+              <span>PolyglotR · Standalone HTML (5.3 MB)</span>
+              <span>10 Languages · PWA</span>
+            </div>
+            <img src="assets/shots/polyglotr-home.jpg" alt="PolyglotR learning path">
+            <div class="media-overlay-cta">
+              <button type="button" class="btn btn-primary btn-sm"
+                      data-demo="demos/polyglotr.html"
+                      data-demo-title="PolyglotR — 10 Languages Offline">▶ Live Demo</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         SLIDE 14: MANDARIN TONALITY PROBLEM (HUGE CHARS + REAL NATIVE AUDIO!)
+         ==================================================================== -->
+    <section class="slide" id="slide-tones"
+             data-phase="acontecer-dusk" data-era="PIVOT · VOICE TONALITY" data-track="leisure" data-time="2 min"
+             data-short-title="Tonality — 妈 麻 马 骂 (Native Audio)"
+             data-notes="<strong>The Tonality Breakthrough!</strong> Click <strong>Play All 4 Native Tones</strong> or click each huge Chinese character (<code>妈 mā</code>, <code>麻 má</code>, <code>马 mǎ</code>, <code>骂 mà</code>) — real native Mandarin speech plays alongside the YIN F₀ contour! Explain how building browser-native pitch tracking for Mandarin directly seeded <strong>RockShiny</strong>!">
+      <div class="slide-inner">
+        <div class="split-2">
+          <div style="display:flex; flex-direction:column; gap:15px;">
+            <span class="eyebrow-badge">The Pivot · PolyglotR/46-tones.js</span>
+            <h2 class="h-title">One Syllable <span class="grad-text">"ma"</span>.<br>Four Different Words.</h2>
+            <p class="lede">
+              In Mandarin, pitch <em>is</em> meaning — a tiny voice dip turns <strong>mother</strong> into <strong>horse</strong>.
+            </p>
+
+            <ul class="feat-list">
+              <li><span class="feat-bullet">!</span><div><strong>ASR Hides Mistakes:</strong> Speech-to-text guesses from context and misses wrong tones.</div></li>
+              <li><span class="feat-bullet">✓</span><div><strong>Pure-JS YIN F₀ Pitch Tracking:</strong> Grades live microphone voice contours relative to your voice.</div></li>
+              <li><span class="feat-bullet">→</span><div><strong>The Spark:</strong> Real-time pitch &amp; onset DSP in JS directly unlocked <strong>RockShiny</strong>!</div></li>
+            </ul>
+
+            <div class="btn-row">
+              <button type="button" class="btn btn-primary" id="btnPlayAllTones">
+                <span class="btn-icon">🔊</span> Play All 4 Native Tones (妈 · 麻 · 马 · 骂)
+              </button>
+            </div>
+          </div>
+
+          <div class="card tone-lab">
+            <div class="tone-spotlight">
+              <div class="tone-hero-char" id="toneHeroChar">妈</div>
+              <div class="tone-hero-info">
+                <div class="tone-hero-py" id="toneHeroPy">mā  (Tone 1)</div>
+                <div class="tone-hero-meaning" id="toneHeroMeaning">mother — High Level (55)</div>
+                <div style="font-family:var(--font-mono); font-size:12px; color:#a598cc; margin-top:2px;">Click any card to hear native Mandarin speech</div>
+              </div>
+            </div>
+
+            <div class="tone-canvas-wrap">
+              <canvas id="toneCanvas"></canvas>
+            </div>
+
+            <div class="tone-buttons">
+              <button type="button" class="tone-btn active" data-tone="1">
+                <span class="tone-char">妈</span>
+                <span class="tone-py">mā</span>
+                <span class="tone-desc">mother · 55</span>
+              </button>
+              <button type="button" class="tone-btn" data-tone="2">
+                <span class="tone-char">麻</span>
+                <span class="tone-py">má</span>
+                <span class="tone-desc">hemp · 35</span>
+              </button>
+              <button type="button" class="tone-btn" data-tone="3">
+                <span class="tone-char">马</span>
+                <span class="tone-py">mǎ</span>
+                <span class="tone-desc">horse · 214</span>
+              </button>
+              <button type="button" class="tone-btn" data-tone="4">
+                <span class="tone-char">骂</span>
+                <span class="tone-py">mà</span>
+                <span class="tone-desc">scold · 51</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         SLIDE 15: LEISURE 3 — ROCKSHINY + CREATOR (B.B. KING & TOTO!)
+         ==================================================================== -->
+    <section class="slide"
+             data-phase="stage-amber" data-era="LAB · LUMEN STAGE" data-track="leisure" data-time="2 min"
+             data-short-title="RockShiny + Creator (B.B. King & Toto)"
+             data-notes="<strong>RockShiny + Creator (Standalone HTML).</strong> Press <strong>D</strong> for the offline <strong>B.B. King</strong> karaoke (<em>Lucille</em>), then open the standalone <strong>Creator</strong> studio.">
+      <div class="slide-inner">
+        <div class="split-2">
+          <div style="display:flex; flex-direction:column; gap:15px;">
+            <span class="eyebrow-badge">After-Hours Lab · From Tone DSP to Music</span>
+            <h2 class="h-display"><span class="grad-text">RockShiny</span> + Creator</h2>
+            <p class="lede">60fps 3D note highway, vocal karaoke &amp; chart studio — in R Shiny.</p>
+
+            <ul class="feat-list">
+              <li><span class="feat-bullet">✓</span><div><strong>B.B. King (Guitar &amp; Karaoke):</strong> <em>Key to the Highway</em> &amp; <em>Lucille</em> ready in 3D Highway &amp; Karaoke.</div></li>
+              <li><span class="feat-bullet">✓</span><div><strong>Toto — Hold The Line:</strong> Compiled to verified <code>.psarc</code> (39 synced lyric lines + Lead/Bass) + Creator.</div></li>
+              <li><span class="feat-bullet">✓</span><div><strong>Audio-Thread DSP:</strong> <code>pitch-worklet.js</code> spectral-flux onset (F1 0.97–0.99) + AES/zlib <code>.psarc</code>.</div></li>
+            </ul>
+
+            <div class="btn-row">
+              <button type="button" class="btn btn-primary"
+                      data-demo="demos/rockshiny-karaoke.html"
+                      data-demo-title="RockShiny — B.B. King Karaoke (Standalone HTML)">
+                <span class="btn-icon">🎤</span> B.B. King Karaoke <span class="kbd">D</span>
+              </button>
+              <button type="button" class="btn btn-sm"
+                      data-demo="demos/rockshiny-creator.html"
+                      data-demo-title="RockShiny Creator — Standalone Studio">🎛 Creator</button>
+            </div>
+          </div>
+
+          <div style="display:flex; flex-direction:column; gap:12px;">
+            <div class="media-frame">
+              <div class="media-chrome">
+                <div class="chrome-dots"><span></span><span></span><span></span></div>
+                <span>RockShiny + Creator · B.B. King &amp; Toto</span>
+                <span>Lumen Stage</span>
+              </div>
+              <img src="assets/shots/rockshiny-highway.jpg" alt="RockShiny 3D guitar note highway" style="max-height:35vh;">
+            </div>
+            <div class="grid-3" style="gap:10px;">
+              <div class="media-frame"><img src="assets/shots/rockshiny-karaoke.jpg" alt="RockShiny Karaoke" style="max-height:13.5vh;"></div>
+              <div class="media-frame"><img src="assets/shots/rockshiny-creator.jpg" alt="RockShiny Creator Studio" style="max-height:13.5vh;"></div>
+              <div class="media-frame"><img src="assets/shots/rockshiny-voicesync.jpg" alt="RockShiny Voice Sync" style="max-height:13.5vh;"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         SLIDE 16: CELESTIAL TIME-OF-DAY SKY + BONUS EVERYDAY LABS
+         ==================================================================== -->
+    <section class="slide"
+             data-phase="ac-golden" data-era="LAB · TIME-OF-DAY MORPH" data-track="leisure" data-time="2 min"
+             data-short-title="Everyday Labs — Celestial Morph"
+             data-notes="<strong>Everyday R Labs + Subtle Celestial Sky!</strong> Click <strong>Day · Golden · Sunset · Dusk · Night · Auto</strong> to watch the Sun glide across the orbital arc into Sunset and fade into a rising Crescent Moon &amp; stars — powered by <code>aconteceR</code>'s CSS <code>@property</code> morph. Briefly cite <em>fortuneCougar</em> in one sentence without showing visuals.">
+
+      <div class="sky-stage" aria-hidden="true">
+        <svg class="sky-arc-svg" viewBox="0 0 1440 900" preserveAspectRatio="none">
+          <path d="M -80 820 Q 720 -180 1520 820" fill="none" stroke="currentColor" stroke-width="1.2" stroke-dasharray="4 10" opacity="0.22"/>
+          <path d="M 40 860 Q 720 40 1400 860" fill="none" stroke="currentColor" stroke-width="0.9" stroke-dasharray="2 14" opacity="0.14"/>
+        </svg>
+        <div class="sky-stars">
+          <span class="sky-star" style="left:12%; top:18%; animation-delay:0.2s;"></span>
+          <span class="sky-star" style="left:24%; top:11%; animation-delay:1.1s;"></span>
+          <span class="sky-star" style="left:38%; top:22%; animation-delay:2.0s;"></span>
+          <span class="sky-star" style="left:47%; top:12%; animation-delay:0.6s;"></span>
+          <span class="sky-star" style="left:61%; top:19%; animation-delay:1.7s;"></span>
+          <span class="sky-star" style="left:74%; top:10%; animation-delay:2.5s;"></span>
+          <span class="sky-star" style="left:84%; top:24%; animation-delay:0.9s;"></span>
+          <span class="sky-star" style="left:91%; top:15%; animation-delay:1.8s;"></span>
+          <span class="sky-star" style="left:19%; top:33%; animation-delay:2.9s;"></span>
+          <span class="sky-star" style="left:67%; top:31%; animation-delay:1.4s;"></span>
+        </div>
+        <div class="sky-sun"></div>
+        <div class="sky-moon"></div>
+        <div class="sky-horizon"></div>
+        <div class="sky-time-caption" id="skyTimeCaption">16:45 · Golden Hour · Warm Low Sun</div>
+      </div>
+
+      <div class="slide-inner">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+          <div>
+            <span class="eyebrow-badge">After-Hours Lab · Reuse &amp; Living Colour</span>
+            <h2 class="h-title" style="margin-top:4px;">Everyday R Apps</h2>
+          </div>
+
+          <div class="morph-bar" title="Watch the sun, moon, stars & colours morph across the day">
+            <button type="button" class="morph-chip" data-morph-phase="ac-day">☀ Day</button>
+            <button type="button" class="morph-chip active" data-morph-phase="ac-golden">✦ Golden</button>
+            <button type="button" class="morph-chip" data-morph-phase="ac-sunset">◐ Sunset</button>
+            <button type="button" class="morph-chip" data-morph-phase="ac-dusk">☾ Dusk</button>
+            <button type="button" class="morph-chip" data-morph-phase="ac-night">★ Night</button>
+            <button type="button" class="morph-chip" data-morph-phase="auto" style="border-color:var(--border-2);">↻ Auto</button>
+          </div>
+        </div>
+
+        <div class="grid-4">
+          <div class="card bonus-card card-hover">
+            <h3>aconteceR <span class="mini-tag">HTML</span></h3>
+            <p>Local events &amp; OSM map featuring the <strong>time-of-day colour morph</strong> animating this slide.</p>
+            <div class="btn-row">
+              <button type="button" class="btn btn-primary btn-sm"
+                      data-demo="demos/acontecer.html"
+                      data-demo-title="aconteceR — Local Events Map">▶ Launch <span class="kbd">D</span></button>
+            </div>
+          </div>
+
+          <div class="card bonus-card card-hover">
+            <h3>moradiaR <span class="mini-tag">HTML</span></h3>
+            <p>Reuses <code>mod_map.R</code> <strong>unmodified</strong> across <strong>50,150 Brazilian listings</strong> in 40 cities.</p>
+            <div class="btn-row">
+              <button type="button" class="btn btn-primary btn-sm"
+                      data-demo="demos/moradiar.html"
+                      data-demo-title="moradiaR — 50,150 Brazilian Listings">▶ Launch</button>
+            </div>
+          </div>
+
+          <div class="card bonus-card card-hover">
+            <h3>comerHoje <span class="mini-tag">HTML</span></h3>
+            <p>In-browser <strong>PaddleOCR (ONNX)</strong> expiry reader with a live <strong>Lumen ↔ Neue</strong> toggle.</p>
+            <div class="btn-row">
+              <button type="button" class="btn btn-primary btn-sm"
+                      data-demo="demos/comerhoje.html"
+                      data-demo-title="comerHoje — Zero-Waste Kitchen">▶ Launch</button>
+            </div>
+          </div>
+
+          <div class="card bonus-card card-hover">
+            <h3>DirectoR <span class="mini-tag">HTML</span></h3>
+            <p>Born from <code>QuantSkill</code>: Playwright + ffmpeg studio directing 60fps app launch films.</p>
+            <div class="btn-row">
+              <button type="button" class="btn btn-primary btn-sm"
+                      data-demo="demos/director-design.html"
+                      data-demo-title="DirectoR — Design Showcase">▶ Showcase</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card card-tight" style="font-size:15.5px; color:var(--ink-2); display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+          <span><strong style="color:var(--ink);">Also explored:</strong> modular reactive state stress-testing across 34 interactive Shiny modules (<em>fortuneCougar</em> — cited only).</span>
+          <span style="font-family:var(--font-mono); font-size:12.5px; color:var(--accent-ink);">Next: Live Mobile Portability →</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         SLIDE 17: PROOF OF PORTABILITY — LIVE RESPONSIVE IPHONE MOCKUP!
+         ==================================================================== -->
+    <section class="slide" id="slide-portability"
+             data-phase="finale" data-era="PORTABILITY · TAKEAWAYS" data-track="work" data-time="1 min"
+             data-short-title="Proof of Portability — Live Phone"
+             data-notes="<strong>44:00 – 45:00 · Proof of Portability (Real Live Mobile Apps Inside an iPhone!) + Takeaways.</strong> Unlike cropped static images, the iPhone on the right runs the <strong>ACTUAL responsive standalone HTML apps at a true 390×846 mobile viewport</strong>! You can scroll, tap, toggle Lumen ↔ Neue in <code>comerHoje</code>, or click any app pill below (or <strong>Auto-Tour</strong>) while delivering the 4 Acme Corp takeaways.">
+      <div class="slide-inner">
+        <div class="split-2">
+          <div style="display:flex; flex-direction:column; gap:16px;">
+            <span class="eyebrow-badge">Proof of Portability · Real 390px Mobile Viewport</span>
+            <h2 class="h-display">One Codebase.<br><span class="grad-text">Any Screen.</span></h2>
+            <p class="lede">Four habits our clinical teams can adopt tomorrow:</p>
+
+            <ul class="feat-list">
+              <li><span class="feat-bullet">1</span><div><strong>Two Voices, One Truth:</strong> <strong>Neue</strong> instruments (<code>tealdeck</code>) + <strong>Lumen</strong> stories (<code>lumenJourney</code>).</div></li>
+              <li><span class="feat-bullet">2</span><div><strong>Codify Once (<code>taiga</code>):</strong> Shared tokens, WCAG contrast &amp; reusable Shiny modules.</div></li>
+              <li><span class="feat-bullet">3</span><div><strong>Ship Three Ways:</strong> Shiny · Quarto · Standalone HTML for instant adoption.</div></li>
+              <li><span class="feat-bullet">4</span><div><strong>Curiosity Compounds:</strong> Side labs sharpen the engineering we bring back to trials.</div></li>
+            </ul>
+
+            <div class="phone-pills" style="justify-content:flex-start; margin-top:4px;">
+              <button type="button" class="phone-pill active" data-phone-idx="0">comerHoje</button>
+              <button type="button" class="phone-pill" data-phone-idx="1">lumenJourney</button>
+              <button type="button" class="phone-pill" data-phone-idx="2">PolyglotR</button>
+              <button type="button" class="phone-pill" data-phone-idx="3">QuantSkill</button>
+              <button type="button" class="phone-pill" data-phone-idx="4">aconteceR</button>
+              <button type="button" class="phone-pill" data-phone-idx="5">WorldWrapped</button>
+              <button type="button" class="phone-pill" id="btnPhoneAuto" style="border-color:var(--accent);">↻ Auto-Tour</button>
+            </div>
+          </div>
+
+          <!-- REAL LIVE INTERACTIVE IPHONE MOCKUP (390x846 native mobile rendering!) -->
+          <div class="phone-showcase">
+            <div class="phone-live-bezel">
+              <div class="phone-island"></div>
+              <div class="phone-screen-live">
+                <iframe id="phoneLiveFrame" class="phone-live-iframe" src="about:blank" title="Live Mobile App Preview"></iframe>
+                <div class="phone-live-badge">
+                  <strong id="phoneLiveLbl">comerHoje</strong>
+                  <span id="phoneLiveTag">OCR · Lumen/Neue</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         SLIDE 18: Q & A — WORK vs LAB LIVE PLAYGROUND DOCK
+         ==================================================================== -->
+    <section class="slide"
+             data-phase="qa" data-era="Q & A · LIVE PLAYGROUND" data-time="Q&A"
+             data-short-title="Q & A — Live Demo Dock"
+             data-notes="<strong>Q &amp; A · Live Control Deck!</strong> Part I (Work) on top, Part II (After-Hours Lab) below. Every tile opens a standalone HTML demo or full-size screens instantly.">
+      <div class="slide-inner" style="gap:15px;">
+        <div style="display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:14px;">
+          <div>
+            <span class="eyebrow-badge">Thank You · All Teach All Learn · 20 Nov 2026</span>
+            <h2 class="h-display" style="margin-top:4px;">Questions &amp; <span class="grad-text">Live Playground</span></h2>
+            <p class="lede" style="margin-top:2px;"><strong>Ana Lima</strong> · Acme Corp</p>
+          </div>
+          <img src="assets/brand/Acme-logo-white.png" alt="Acme Corp" style="height:44px; opacity:.95;">
+        </div>
+
+        <div>
+          <div class="dock-section-title" style="color:#34d399;">Part I · Clinical &amp; Enterprise Work</div>
+          <div class="qa-dock">
+            <button type="button" class="dock-btn is-work-tile" data-demo="demos/lumen-story.html" data-demo-title="lumenJourney — Oncology Study Story">
+              <strong>lumenJourney <span>▶</span></strong><span>Offline HTML · 1.0 MB</span>
+            </button>
+            <button type="button" class="dock-btn is-work-tile" data-demo="demos/taiga-lumen.html" data-demo-title="Taiga — Lumen Styleguide">
+              <strong>Taiga · Lumen <span>▶</span></strong><span>Full Images · 2.9 MB</span>
+            </button>
+            <button type="button" class="dock-btn is-work-tile" data-demo="demos/taiga-neue.html" data-demo-title="Taiga — Neue Styleguide">
+              <strong>Taiga · Neue <span>▶</span></strong><span>Full Images · 2.9 MB</span>
+            </button>
+            <button type="button" class="dock-btn is-work-tile" data-demo="assets/shots/teal-neue-home.jpg" data-demo-kind="image" data-demo-title="teal_neue — Modern Clinical Instrument">
+              <strong>teal_neue <span>▶</span></strong><span>Screens</span>
+            </button>
+            <button type="button" class="dock-btn is-work-tile" data-demo="assets/shots/blockr-canvas.jpg" data-demo-kind="image" data-demo-title="BlockR — Visual Clinical Canvas">
+              <strong>BlockR <span>▶</span></strong><span>Screens</span>
+            </button>
+            <button type="button" class="dock-btn is-work-tile" data-demo="demos/tealdeck.html" data-demo-title="tealdeck — ARD, TLG & R/SAS Deck">
+              <strong>tealdeck <span>▶</span></strong><span>Offline HTML · 1.4 MB</span>
+            </button>
+            <button type="button" class="dock-btn is-work-tile" data-demo="demos/quantskill.html" data-demo-title="QuantSkill — Adaptive Skill Assessment">
+              <strong>QuantSkill <span>▶</span></strong><span>Offline HTML · 1.4 MB</span>
+            </button>
+          </div>
+        </div>
+
+        <div>
+          <div class="dock-section-title" style="color:#ffc14d;">Part II · After-Hours R&amp;D Lab</div>
+          <div class="qa-dock">
+            <button type="button" class="dock-btn is-leisure-tile" data-demo="demos/worldwrapped.html" data-demo-title="WorldWrapped — Global Spotify Story">
+              <strong>WorldWrapped <span>▶</span></strong><span>Offline HTML · 7.8 MB</span>
+            </button>
+            <button type="button" class="dock-btn is-leisure-tile" data-demo="demos/polyglotr.html" data-demo-title="PolyglotR — 10-Language Platform">
+              <strong>PolyglotR <span>▶</span></strong><span>Offline HTML · 5.3 MB</span>
+            </button>
+            <button type="button" class="dock-btn is-leisure-tile" data-demo="demos/rockshiny-karaoke.html" data-demo-title="RockShiny — B.B. King Karaoke">
+              <strong>B.B. King Karaoke <span>🎤</span></strong><span>Offline HTML · 1.0 MB</span>
+            </button>
+            <button type="button" class="dock-btn is-leisure-tile" data-demo="demos/rockshiny-creator.html" data-demo-title="RockShiny Creator — Standalone Studio">
+              <strong>RockShiny Creator <span>🎛</span></strong><span>Offline HTML · 0.7 MB</span>
+            </button>
+            <button type="button" class="dock-btn is-leisure-tile" data-demo="demos/director-design.html" data-demo-title="DirectoR — Interactive Design Showcase">
+              <strong>DirectoR <span>▶</span></strong><span>Design HTML · 5.3 MB</span>
+            </button>
+            <button type="button" class="dock-btn is-leisure-tile" data-demo="demos/acontecer.html" data-demo-title="aconteceR — Local Events Map">
+              <strong>aconteceR <span>▶</span></strong><span>Offline HTML · 2.8 MB</span>
+            </button>
+            <button type="button" class="dock-btn is-leisure-tile" data-demo="demos/moradiar.html" data-demo-title="moradiaR — 50,150 Brazilian Listings">
+              <strong>moradiaR <span>▶</span></strong><span>Offline HTML · 3.5 MB</span>
+            </button>
+            <button type="button" class="dock-btn is-leisure-tile" data-demo="demos/comerhoje.html" data-demo-title="comerHoje — Zero-Waste Kitchen">
+              <strong>comerHoje <span>▶</span></strong><span>Offline HTML · 1.7 MB</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="deck-footer">
+    <div class="footer-left">
+      <span>DeckForge · Ana Lima</span>
+      <span id="slideBudget">Target · 1 min</span>
+    </div>
+    <div class="footer-nav">
+      <button type="button" class="nav-arrow" id="btnPrev" aria-label="Previous slide">←</button>
+      <span class="slide-counter" id="slideCounter">1 / 18</span>
+      <button type="button" class="nav-arrow" id="btnNext" aria-label="Next slide">→</button>
+    </div>
+  </footer>
+  <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+
+  <!-- Full-Viewport Live Demo Theatre Modal -->
+  <div class="theatre-backdrop" id="theatre" aria-hidden="true">
+    <div class="theatre-shell">
+      <div class="theatre-bar">
+        <div class="theatre-title">
+          <span id="theatreTitle">Live Demo</span>
+          <span class="theatre-badge" id="theatreBadge">Standalone HTML</span>
+        </div>
+        <div class="theatre-actions">
+          <a class="theatre-btn" id="theatrePopout" href="#" target="_blank" rel="noopener">Pop Out ↗</a>
+          <button type="button" class="theatre-btn theatre-close" id="theatreClose">Close (Esc)</button>
+        </div>
+      </div>
+      <div class="theatre-body" id="theatreBody"></div>
+    </div>
+  </div>
+
+  <!-- Slide Overview Grid Modal -->
+  <div class="overview-modal" id="overviewModal" aria-hidden="true">
+    <div class="overview-head">
+      <div>
+        <div style="font-family:var(--font-mono); font-size:12px; color:#94a3b8; letter-spacing:.08em; text-transform:uppercase;">Slide Overview · Work (34m) &amp; After-Hours Lab (11m)</div>
+        <h2 style="margin:4px 0 0; font-size:26px;">All 18 Slides — 45-Minute DeckForge Session</h2>
+      </div>
+      <button type="button" class="theatre-btn" id="overviewClose">Close (Esc)</button>
+    </div>
+    <div class="overview-grid" id="overviewGrid"></div>
+  </div>
+
+  <!-- Speaker Notes Drawer -->
+  <aside class="notes-drawer" id="notesDrawer" aria-hidden="true">
+    <div class="notes-head">
+      <span id="notesMeta">Speaker Notes</span>
+      <button type="button" class="theatre-btn" id="notesClose" style="padding:4px 10px; font-size:11.5px;">Hide (N)</button>
+    </div>
+    <div class="notes-body" id="notesBody"></div>
+  </aside>
+
+  <script src="js/deck.js"></script>
+</body>
+</html>

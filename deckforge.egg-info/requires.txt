@@ -1,0 +1,7 @@
+python-pptx>=1.0
+lxml>=4.9
+Pillow>=10.1
+
+[test]
+pytest>=8
+playwright>=1.40

@@ -1,11 +1,176 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="neue-dark">
 <head>
   <meta charset="utf-8">
-  <meta http-equiv="refresh" content="0; url=inst/deck/index.html">
-  <title>All Teach All Learn — Presenter Baars</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DeckForge — Import &amp; present</title>
+  <link rel="stylesheet" href="app/css/themes.css">
+  <link rel="stylesheet" href="app/css/app.css">
 </head>
-<body style="font-family:-apple-system,BlinkMacSystemFont,sans-serif; padding:32px; background:#07090f; color:#f4f6fa;">
-  <p>Opening the DeckForge presentation… <a href="inst/deck/index.html" style="color:#ff671f;">Click here if not redirected</a>.</p>
+<body>
+  <div class="df-ambient" aria-hidden="true"></div>
+  <div class="df-page">
+    <header class="df-page-head">
+      <a class="df-brand" href="index.html"><span class="df-brand-mark">D</span>DeckForge <span class="df-kicker" style="margin-left:6px">Import &amp; present</span></a>
+      <div class="df-page-head-right">
+        <span class="df-status" id="serverStatus">● Checking…</span>
+        <a class="df-hud" href="#tools">Tools</a>
+        <a class="df-hud" href="demo/index.html">Demo · 18 looks</a>
+        <a class="df-hud" href="deck/index.html">Original deck</a>
+        <select class="df-select" id="menuTheme" aria-label="Look of this page" title="Look of this page"></select>
+      </div>
+    </header>
+
+    <!-- =============================================================== IMPORT -->
+    <section class="df-import" id="import">
+      <div class="df-import-main">
+        <div class="df-kicker">PowerPoint in · living presentation out</div>
+        <h1>Import a <span class="df-grad">.pptx</span> and recreate it.</h1>
+        <p class="df-import-lede">DeckForge reads the text, tables, images, sections, theme and speaker notes, rebuilds every slide
+          in the look you choose, writes the missing speaker notes and suggests a time for each slide.</p>
+
+        <div class="df-step">
+          <div class="df-step-num">1</div>
+          <div class="df-step-body">
+            <h3>Presentation</h3>
+            <div class="df-drop" id="drop">
+              <label class="df-btn df-btn-primary" for="fileInput" style="cursor:pointer">Choose .pptx…</label>
+              <input id="fileInput" type="file" accept=".pptx,application/vnd.openxmlformats-officedocument.presentationml.presentation" hidden>
+              <span class="df-file-name" id="fileName">or drop it here</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="df-step">
+          <div class="df-step-num">2</div>
+          <div class="df-step-body">
+            <h3>Recreate the slides with <span class="df-kicker" id="styleChosen"></span></h3>
+            <div class="df-look-grid" id="lookGrid" role="radiogroup" aria-label="Recreate with"></div>
+          </div>
+        </div>
+
+        <div class="df-step">
+          <div class="df-step-num">3</div>
+          <div class="df-step-body">
+            <h3>Speaker notes</h3>
+            <div class="df-radio-row" id="notesModes">
+              <label><input type="radio" name="notes" value="missing" checked> Keep mine, write the missing ones</label>
+              <label><input type="radio" name="notes" value="all"> Write new notes for every slide</label>
+              <label><input type="radio" name="notes" value="off"> Leave notes as they are</label>
+            </div>
+          </div>
+        </div>
+
+        <div class="df-step">
+          <div class="df-step-num">4</div>
+          <div class="df-step-body">
+            <h3>Timing</h3>
+            <p class="df-hint">A time is suggested for every slide from its content and notes (a note starting with
+              <code>[2 min]</code> wins). Set a maximum and the suggestions are scaled down to fit.</p>
+            <label class="df-inline-field">Maximum total time
+              <input id="maxMinutes" type="number" min="1" step="any" placeholder="no limit"> min</label>
+          </div>
+        </div>
+
+        <div class="df-import-actions">
+          <button type="button" class="df-btn df-btn-primary df-btn-lg" id="importBtn" disabled>Import &amp; recreate</button>
+          <button type="button" class="df-btn" id="parseBtn" disabled title="deckforge parse">Extract JSON only</button>
+          <span class="df-cli" id="importCli"></span>
+        </div>
+        <div class="df-upload-bar" id="uploadBar" hidden><i></i></div>
+        <div class="df-msg" id="uploadMsg" role="status"></div>
+        <div class="df-result" id="importResult" hidden></div>
+        <p class="df-offline" id="offlineHelp" hidden>Opened without the server, so importing is off. Run
+          <code>python -m deckforge serve</code> and reload — or use <code>python -m deckforge add file.pptx --theme journey --max-minutes 20</code>.</p>
+      </div>
+
+      <aside class="df-import-preview">
+        <div class="df-kicker">Preview</div>
+        <div class="df-preview-main" id="stylePreview"></div>
+        <div class="df-preview-strip" id="styleStrip"></div>
+        <p class="df-hint" id="styleBlurb"></p>
+      </aside>
+    </section>
+
+    <!-- =============================================================== LIBRARY -->
+    <div class="df-section-title" id="library"><h2>Your presentations</h2><span id="libCount"></span></div>
+    <div class="df-cards" id="libraryCards"></div>
+
+    <div class="df-section-title" id="examples"><h2>Examples</h2><span>10 decks generated from real .pptx files · <a href="demo/index.html">compare all 18 looks</a></span></div>
+    <div class="df-cards" id="exampleCards"></div>
+
+    <!-- =============================================================== TOOLS -->
+    <div class="df-section-title" id="tools"><h2>Tools</h2><span>the command line, as buttons</span></div>
+    <div class="df-tools" id="toolGrid">
+      <article class="df-tool">
+        <h3>Regenerate the examples</h3><p>Rebuild the 10 example .pptx files and their decks.</p>
+        <code class="df-cli">deckforge examples</code>
+        <button type="button" class="df-btn df-btn-sm" data-tool="examples">Run</button>
+      </article>
+      <article class="df-tool">
+        <h3>Regenerate the demo pages</h3><p>One page per look of the sample deck, plus the gallery.</p>
+        <code class="df-cli">deckforge demo</code>
+        <button type="button" class="df-btn df-btn-sm" data-tool="demo">Run</button>
+      </article>
+      <article class="df-tool">
+        <h3>Check the original deck</h3><p>List files referenced by <code>deck/index.html</code> that are missing.</p>
+        <code class="df-cli">deckforge check</code>
+        <button type="button" class="df-btn df-btn-sm" data-tool="check">Check</button>
+      </article>
+      <article class="df-tool">
+        <h3>Original deck's HTML demos</h3><p>The standalone apps that open in the deck's Theatre.</p>
+        <code class="df-cli">deckforge demos</code>
+        <button type="button" class="df-btn df-btn-sm" data-tool="demos">Show</button>
+      </article>
+      <article class="df-tool">
+        <h3>Export the original deck</h3><p>Download <code>deck/</code> as a zip for USB or a static host.</p>
+        <code class="df-cli">deckforge export</code>
+        <button type="button" class="df-btn df-btn-sm" data-tool="deckzip">Download zip</button>
+      </article>
+      <article class="df-tool">
+        <h3>Looks &amp; recreate modes</h3><p>All styles you can import with, and their ids.</p>
+        <code class="df-cli">deckforge styles</code>
+        <button type="button" class="df-btn df-btn-sm" data-tool="styles">Show</button>
+      </article>
+      <article class="df-tool">
+        <h3>Extract a .pptx as JSON</h3><p>Theme, sections, text, tables, images and notes — pick a file in step 1.</p>
+        <code class="df-cli">deckforge parse file.pptx</code>
+        <button type="button" class="df-btn df-btn-sm" data-tool="parse">Extract</button>
+      </article>
+      <article class="df-tool">
+        <h3>Standalone build</h3><p>Player + deck that work offline — use <b>⬇ Standalone</b> on any presentation.</p>
+        <code class="df-cli">deckforge build file.pptx out/</code>
+        <a class="df-btn df-btn-sm" href="#library">Go to presentations</a>
+      </article>
+    </div>
+    <div class="df-tool-output" id="toolOutput" hidden></div>
+  </div>
+
+  <dialog class="df-dialog" id="settings">
+    <form id="settingsForm" method="dialog">
+      <h2>Recreate &amp; settings</h2>
+      <label class="df-field">Title<input id="setTitle" type="text" maxlength="200"></label>
+      <label class="df-field">Recreate with<select id="setTheme"></select></label>
+      <div class="df-theme-preview" id="setPreview"></div>
+      <label class="df-field">Speaker notes<select id="setNotes">
+        <option value="missing">Keep mine, write the missing ones</option>
+        <option value="all">Write new notes for every slide</option>
+        <option value="off">Leave notes as they are</option>
+      </select></label>
+      <label class="df-field">Maximum total time (minutes, empty = no limit)<input id="setMax" type="number" min="1" step="any" placeholder="no limit"></label>
+      <div class="df-field">Time per section (minutes)</div>
+      <div class="df-budget-grid" id="setBudgets"></div>
+      <div class="df-msg is-error" id="setMsg"></div>
+      <div class="df-dialog-actions">
+        <button type="button" class="df-btn df-btn-ghost" id="setResetBudgets" title="Recompute budgets from slide times">Reset budgets</button>
+        <button type="button" class="df-btn" id="setCancel">Cancel</button>
+        <button type="submit" class="df-btn df-btn-primary">Save</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script>window.DECKFORGE_CONFIG = { root: "" };</script>
+  <script src="app/js/core.js"></script>
+  <script src="app/js/menu.js"></script>
 </body>
 </html>
