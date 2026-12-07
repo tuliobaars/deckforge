@@ -68,6 +68,7 @@
  "slides": [
   {
    "index": 0,
+   "source_index": 1,
    "title": "Clinical Data Standards 101",
    "subtitle": "Onboarding · Statistical Programming · Ana Lima",
    "lede": "",
@@ -80,6 +81,7 @@
    "section": "Why standards",
    "layout": "title",
    "source_notes": "Ask who has worked with SDTM before — adapt depth accordingly.",
+   "original_notes": "Ask who has worked with SDTM before — adapt depth accordingly.",
    "time_marker": 1.0,
    "look": "neue-bridge",
    "notes_auto": false,
@@ -88,6 +90,7 @@
   },
   {
    "index": 1,
+   "source_index": 2,
    "title": "Why standards matter",
    "subtitle": "",
    "lede": "",
@@ -113,6 +116,7 @@
    "section": "Why standards",
    "layout": "bullets",
    "source_notes": "Anchor on traceability — it is what reviewers check first.",
+   "original_notes": "Anchor on traceability — it is what reviewers check first.",
    "time_marker": 3.0,
    "look": "neue-bridge",
    "notes_auto": false,
@@ -121,6 +125,7 @@
   },
   {
    "index": 2,
+   "source_index": 3,
    "title": "The data journey",
    "subtitle": "",
    "lede": "",
@@ -146,6 +151,7 @@
    "section": "Why standards",
    "layout": "split",
    "source_notes": "Walk left to right; we will zoom into SDTM and ADaM.",
+   "original_notes": "Walk left to right; we will zoom into SDTM and ADaM.",
    "time_marker": 2.0,
    "look": "neue-bridge",
    "notes_auto": false,
@@ -154,6 +160,7 @@
   },
   {
    "index": 3,
+   "source_index": 4,
    "title": "SDTM",
    "subtitle": "Study Data Tabulation Model",
    "lede": "",
@@ -166,6 +173,7 @@
    "section": "SDTM",
    "layout": "section",
    "source_notes": "Section 2: the tabulation layer.",
+   "original_notes": "Section 2: the tabulation layer.",
    "time_marker": 0.5,
    "look": "neue-bridge",
    "notes_auto": false,
@@ -174,6 +182,7 @@
   },
   {
    "index": 4,
+   "source_index": 5,
    "title": "Core SDTM domains",
    "subtitle": "",
    "lede": "",
@@ -294,6 +303,7 @@
    "section": "SDTM",
    "layout": "table",
    "source_notes": "Emphasise the 'one record per' column — it drives every merge.",
+   "original_notes": "Emphasise the 'one record per' column — it drives every merge.",
    "time_marker": 3.0,
    "look": "neue-bridge",
    "notes_auto": false,
@@ -302,6 +312,7 @@
   },
   {
    "index": 5,
+   "source_index": 6,
    "title": "ADaM",
    "subtitle": "Analysis Data Model",
    "lede": "",
@@ -314,6 +325,7 @@
    "section": "ADaM",
    "layout": "section",
    "source_notes": "Section 3: analysis-ready data.",
+   "original_notes": "Section 3: analysis-ready data.",
    "time_marker": 0.5,
    "look": "neue-bridge",
    "notes_auto": false,
@@ -322,6 +334,7 @@
   },
   {
    "index": 6,
+   "source_index": 7,
    "title": "ADaM principles",
    "subtitle": "",
    "lede": "",
@@ -355,6 +368,7 @@
    "section": "ADaM",
    "layout": "bullets",
    "source_notes": "Show a real ADSL if time allows.",
+   "original_notes": "Show a real ADSL if time allows.",
    "time_marker": 3.0,
    "look": "neue-bridge",
    "notes_auto": false,
@@ -363,6 +377,7 @@
   },
   {
    "index": 7,
+   "source_index": 8,
    "title": "Quick check",
    "subtitle": "Which dataset would you use to count subjects with a serious AE?",
    "lede": "",
@@ -375,6 +390,7 @@
    "section": "Wrap-up",
    "layout": "statement",
    "source_notes": "Answer: ADAE with ADSL flags — take two guesses from the room first.",
+   "original_notes": "Answer: ADAE with ADSL flags — take two guesses from the room first.",
    "time_marker": 2.0,
    "look": "neue-bridge",
    "notes_auto": false,
@@ -383,6 +399,7 @@
   },
   {
    "index": 8,
+   "source_index": 9,
    "title": "Key takeaways",
    "subtitle": "",
    "lede": "",
@@ -408,6 +425,7 @@
    "section": "Wrap-up",
    "layout": "bullets",
    "source_notes": "Point to the internal wiki for next steps.",
+   "original_notes": "Point to the internal wiki for next steps.",
    "time_marker": 1.0,
    "look": "neue-bridge",
    "notes_auto": false,
@@ -419,12 +437,13 @@
   "theme": "neue-bridge",
   "notes": "missing"
  },
+ "theme_css": "theme.css",
  "theme": "neue-bridge",
  "max_minutes": null,
  "duration_min": 16.0,
  "library": {
   "source_filename": "clinical-data-standards-101.pptx",
-  "added_at": "2026-12-04T16:48:56+00:00",
+  "added_at": "2026-12-04T19:05:43+00:00",
   "last_opened_at": null
  }
 });

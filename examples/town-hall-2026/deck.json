@@ -52,6 +52,7 @@
  "slides": [
   {
    "index": 0,
+   "source_index": 1,
    "title": "Town Hall 2026",
    "subtitle": "Data & Analytics · all-hands",
    "lede": "",
@@ -59,11 +60,12 @@
    "captions": [],
    "tables": [],
    "images": [],
-   "notes": "Welcome everyone — I am Ana Lima. Today: Town Hall 2026 — Data & Analytics · all-hands.\nWe will go through 2 parts: Look back and Look ahead.\nSay when you will take questions.\nTransition → 2026 in numbers.",
+   "notes": "• Welcome everyone and introduce yourself (Ana Lima).\n• Today: Town Hall 2026 — Data & Analytics · all-hands.\n• Roadmap — 2 parts: Look back and Look ahead.\n• Say when you will take questions.\n• Next: “2026 in numbers” — Studies supported — 2025 38, 2026 61.",
    "time_min": 2.6,
    "section": "Look back",
    "layout": "title",
    "source_notes": "Old notes that will be rewritten.",
+   "original_notes": "Old notes that will be rewritten.",
    "time_marker": 5.0,
    "look": "stage-amber",
    "notes_auto": true,
@@ -72,6 +74,7 @@
   },
   {
    "index": 1,
+   "source_index": 2,
    "title": "2026 in numbers",
    "subtitle": "",
    "lede": "",
@@ -155,11 +158,12 @@
     }
    ],
    "images": [],
-   "notes": "2026 in numbers.\nThe table has 3 rows across 3 columns (Metric, 2025, 2026); call out the row that matters most.\nMention: Illustrative figures.\nTransition → Built by this team.",
+   "notes": "• Walk the table: 2025 and 2026 by Metric (3 rows).\n  – Studies supported — 2025 38, 2026 61\n  – Outputs automated — 2025 54%, 2026 81%\n  – Median turnaround — 2025 6 days, 2026 1.5 days\n• Source: Illustrative figures.\n• Next: “Built by this team” — Side projects that sharpened our engineering.",
    "time_min": 3.15,
    "section": "Look back",
    "layout": "table",
    "source_notes": "Spend time here.",
+   "original_notes": "Spend time here.",
    "time_marker": 6.0,
    "look": "stage-amber",
    "notes_auto": true,
@@ -168,6 +172,7 @@
   },
   {
    "index": 2,
+   "source_index": 3,
    "title": "Built by this team",
    "subtitle": "",
    "lede": "",
@@ -192,11 +197,12 @@
      "supported": true
     }
    ],
-   "notes": "Built by this team.\nPoint to the visual: RockShiny 3D highway and DirectoR storyboard.\nMention: Side projects that sharpened our engineering.\nTransition → Three bets for 2027.",
+   "notes": "• Show the visual: RockShiny 3D highway and DirectoR storyboard.\n• Note: Side projects that sharpened our engineering.\n• Link back to “2026 in numbers” — Studies supported — 2025 38, 2026 61.\n• Next: “Three bets for 2027” — Reproducible by default.",
    "time_min": 0.75,
    "section": "Look back",
    "layout": "image",
    "source_notes": "",
+   "original_notes": "",
    "time_marker": null,
    "look": "stage-amber",
    "notes_auto": true,
@@ -205,6 +211,7 @@
   },
   {
    "index": 3,
+   "source_index": 4,
    "title": "Three bets for 2027",
    "subtitle": "",
    "lede": "",
@@ -225,11 +232,12 @@
    "captions": [],
    "tables": [],
    "images": [],
-   "notes": "Three bets for 2027.\nCover 3 points: Reproducible by default, Every output explains itself and Ship smaller, ship weekly.\nTransition → Thank you!.",
+   "notes": "• Three bets for 2027 — 3 points to make:\n  – Reproducible by default\n  – Every output explains itself\n  – Ship smaller, ship weekly\n• Link back to “Built by this team” — Side projects that sharpened our engineering.\n• Next: “Thank you!” — Open Q&A — no question too small.",
    "time_min": 3.15,
    "section": "Look ahead",
    "layout": "bullets",
    "source_notes": "Explain each bet with one story.",
+   "original_notes": "Explain each bet with one story.",
    "time_marker": 6.0,
    "look": "stage-amber",
    "notes_auto": true,
@@ -238,6 +246,7 @@
   },
   {
    "index": 4,
+   "source_index": 5,
    "title": "Thank you!",
    "subtitle": "Open Q&A — no question too small",
    "lede": "",
@@ -245,11 +254,12 @@
    "captions": [],
    "tables": [],
    "images": [],
-   "notes": "Pause on “Thank you!” Open Q&A — no question too small. Let it land before moving on.\nClose: thank the audience and invite questions.",
+   "notes": "• Pause on “Thank you!” and let it land.\n• Open Q&A — no question too small.\n• It sums up “Three bets for 2027” — Reproducible by default.\n• Close: thank the audience and invite questions.",
    "time_min": 5.25,
    "section": "Look ahead",
    "layout": "statement",
    "source_notes": "",
+   "original_notes": "",
    "time_marker": 10.0,
    "look": "stage-amber",
    "notes_auto": true,
@@ -262,12 +272,13 @@
   "notes": "all",
   "max_minutes": 15.0
  },
+ "theme_css": "theme.css",
  "theme": "stage-amber",
  "max_minutes": 15.0,
  "duration_min": 14.9,
  "library": {
   "source_filename": "town-hall-2026.pptx",
-  "added_at": "2026-12-04T16:49:00+00:00",
+  "added_at": "2026-12-04T19:05:45+00:00",
   "last_opened_at": null
  }
 }

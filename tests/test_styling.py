@@ -73,24 +73,70 @@ def test_fit_times():
 
 
 def test_generate_notes_per_layout():
-    sections = [{"name": "Intro", "slides": [0, 1]}, {"name": "Results", "slides": [2, 3]}]
+    sections = [{"name": "Intro", "slides": [0, 1]}, {"name": "Results", "slides": [2, 3, 4]}]
     slides = [
         _slide("title", "Quarterly Review", subtitle="Q3"),
-        _slide(title="Agenda", lede="Three things.", bullets=[{"text": "Context: why", "level": 0}, {"text": "Plan", "level": 0}]),
+        _slide(title="Agenda", index=1, lede="Three things.",
+               bullets=[{"text": "Context: why it matters now", "level": 0}, {"text": "Plan", "level": 0},
+                        {"text": "with owners", "level": 1}]),
         _slide("section", "Results", index=2, subtitle="What changed"),
-        _slide("table", "KPIs", index=3, tables=[{"header": True, "rows": [[{"text": "KPI"}, {"text": "Value"}], [{"text": "a"}, {"text": "1"}]]}],
-               images=[{"alt": "chart.png"}]),
+        _slide("table", "KPIs", index=3, tables=[{"header": True, "rows": [
+            [{"text": "KPI", "colspan": 1}, {"text": "Target", "colspan": 1}, {"text": "Actual", "colspan": 1}],
+            [{"text": "Adoption", "colspan": 1}, {"text": "450", "colspan": 1}, {"text": "530", "colspan": 1}],
+            [{"text": "Total", "colspan": 2}, {"text": "530", "colspan": 1}]]}],
+               images=[{"alt": "chart.png"}], captions=["Source: finance"]),
+        _slide("statement", "Ship it.", index=4, subtitle="Questions welcome"),
     ]
-    notes = [generate_notes(s, next_slide=slides[i + 1] if i + 1 < len(slides) else None, sections=sections,
-                            slides=slides, deck_title="Deck", author="Ana Lima") for i, s in enumerate(slides)]
-    assert notes[0].splitlines() == [
-        "Welcome everyone — I am Ana Lima. Today: Quarterly Review — Q3.",
-        "We will go through 2 parts: Intro and Results.",
-        "Say when you will take questions.",
-        "Transition → Agenda.",
+
+    def notes(i):
+        return generate_notes(slides[i], next_slide=slides[i + 1] if i + 1 < len(slides) else None,
+                              prev_slide=slides[i - 1] if i else None, sections=sections, slides=slides,
+                              deck_title="Deck", author="Ana Lima").splitlines()
+
+    assert notes(0) == [
+        "• Welcome everyone and introduce yourself (Ana Lima).",
+        "• Today: Quarterly Review — Q3.",
+        "• Roadmap — 2 parts: Intro and Results.",
+        "• Say when you will take questions.",
+        "• Next: “Agenda” — Three things.",
     ]
-    assert "Key message: Three things." in notes[1] and "Cover 2 points: Context and Plan." in notes[1]
-    assert notes[2].startswith("Section 2 of 2: Results.\nFrame it as: What changed.\nIn this part: KPIs.")
-    assert "The table has 1 rows across 2 columns (KPI, Value)" in notes[3]
-    assert "Point to the visual and say what the audience should notice." in notes[3]  # filename alt ignored
-    assert notes[3].endswith("Close: thank the audience and invite questions.")
+    # full phrases (not fragments), sub-points nested, context from the neighbours
+    assert notes(1) == [
+        "• Key message: Three things.",
+        "  – Context — why it matters now",
+        "  – Plan",
+        "      · with owners",
+        "• Next: “Results” — What changed.",
+    ]
+    assert notes(2) == [
+        "• Section 2 of 2: Results — What changed.",
+        "• Close “Intro” in one sentence: Agenda.",
+        "• In this section: KPIs and Ship it..",
+        "• Next: “KPIs” — Adoption — Target 450, Actual 530.",
+    ]
+    assert notes(3) == [
+        "• Walk the table: Target and Actual by KPI (2 rows).",
+        "  – Adoption — Target 450, Actual 530",
+        "  – Total — Actual 530",                       # merged cell aligned with its column
+        "• Show the visual and say what the audience should notice.",  # filename alt ignored
+        "• Source: finance.",
+        "• Opens “Results”.",
+        "• Next: “Ship it.” — Questions welcome.",
+    ]
+    assert notes(4) == [
+        "• Pause on “Ship it.” and let it land.",
+        "• Questions welcome.",
+        "• It sums up “KPIs” — Adoption — Target 450, Actual 530.",
+        "• Close: thank the audience and invite questions.",
+    ]
+
+
+def test_key_phrase_prefers_lede_then_points_then_captions():
+    from deckforge.styling import key_phrase
+
+    assert key_phrase(None) == ""
+    assert key_phrase(_slide(lede="Growth came from self-service.")) == "Growth came from self-service"
+    assert key_phrase(_slide(bullets=[{"text": "Speed: Waiting breaks focus", "level": 0}])) == "Speed — Waiting breaks focus"
+    assert key_phrase(_slide(captions=["Illustrative figures.", "Teams by region. Illustrative figures."])) == "Teams by region"
+    long = key_phrase(_slide(lede="word " * 60))
+    assert long.endswith("…") and len(long) <= 91

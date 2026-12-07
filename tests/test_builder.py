@@ -126,16 +126,17 @@ def test_notes_are_written_for_slides_without_notes(authored, tmp_path):
     auto = [s for s in slides if s["notes_auto"]]
     # slides whose notes were only a "[N min]" marker count as having no notes
     assert [s["title"] for s in auto] == ["Bullets", "Part two", "Split", "Gallery", "Thanks!"]
-    assert slides[2]["notes"].startswith("Section 2 of 2: Part two.")
-    assert "In this part: Table, Split, Gallery and Thanks!." in slides[2]["notes"]
-    assert "Transition → Gallery." in slides[4]["notes"]
-    assert "Point to the visual: Teal." in slides[4]["notes"]
+    assert slides[2]["notes"].startswith("• Section 2 of 2: Part two — Subtitle of the section.")
+    assert "• In this section: Table, Split, Gallery and Thanks!." in slides[2]["notes"]
+    assert "• Next: “Gallery”" in slides[4]["notes"]
+    assert "• Show the visual: Teal." in slides[4]["notes"]
+    assert "• Link back to “Table”" in slides[4]["notes"]
     assert all(s["source_notes"] == "" for s in auto)
 
     apply_settings(deck, {"notes": "all"})
     assert all(s["notes_auto"] for s in slides)
-    assert slides[0]["notes"].startswith("Welcome everyone — I am Ana Lima. Today: Layouts — Every slide type.")
-    assert slides[-1]["notes"].endswith("Close: thank the audience and invite questions.")
+    assert slides[0]["notes"].startswith("• Welcome everyone and introduce yourself (Ana Lima).\n• Today: Layouts — Every slide type.")
+    assert slides[-1]["notes"].endswith("• Close: thank the audience and invite questions.")
     apply_settings(deck, {"notes": "off"})
     assert [s["notes"] for s in slides][:2] == ["Hello", ""] and not any(s["notes_auto"] for s in slides)
     with pytest.raises(ValueError, match="notes mode"):

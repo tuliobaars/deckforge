@@ -59,6 +59,7 @@ window.DECKFORGE_INDEX["examples"] = [
   },
   "cover": {
    "index": 0,
+   "source_index": 1,
    "title": "All Teach All Learn",
    "subtitle": "From Static Outputs to Living Instruments · Ana Lima · 20 Nov 2026",
    "lede": "",
@@ -71,6 +72,7 @@ window.DECKFORGE_INDEX["examples"] = [
    "section": "Opening",
    "layout": "title",
    "source_notes": "00:00 – 01:00 · Pure Acme Corp DeckForge Cover. Starts inside the exact DeckForge.pptx cover. Introduce yourself (Ana Lima) and press T to start the 45-minute clock. Every demo in this deck is a standalone HTML file (or screenshot) that opens instantly in the Theatre — no servers needed.",
+   "original_notes": "00:00 – 01:00 · Pure Acme Corp DeckForge Cover. Starts inside the exact DeckForge.pptx cover. Introduce yourself (Ana Lima) and press T to start the 45-minute clock. Every demo in this deck is a standalone HTML file (or screenshot) that opens instantly in the Theatre — no servers needed.",
    "time_marker": 1.0,
    "look": "acme-cover",
    "notes_auto": false,
@@ -78,7 +80,7 @@ window.DECKFORGE_INDEX["examples"] = [
    "time_source": "marker"
   },
   "source_filename": "all-teach-all-learn.pptx",
-  "added_at": "2026-12-04T16:48:55+00:00",
+  "added_at": "2026-12-04T19:05:42+00:00",
   "last_opened_at": null
  },
  {
@@ -135,6 +137,7 @@ window.DECKFORGE_INDEX["examples"] = [
   },
   "cover": {
    "index": 0,
+   "source_index": 1,
    "title": "Quarterly Business Review",
    "subtitle": "Q3 2026 · Data Products · Ana Lima",
    "lede": "",
@@ -147,6 +150,7 @@ window.DECKFORGE_INDEX["examples"] = [
    "section": "Overview",
    "layout": "title",
    "source_notes": "Welcome. Frame the quarter in one sentence: adoption is up, cost per study is down.",
+   "original_notes": "Welcome. Frame the quarter in one sentence: adoption is up, cost per study is down.",
    "time_marker": 1.0,
    "look": "acme-cover",
    "notes_auto": false,
@@ -154,7 +158,7 @@ window.DECKFORGE_INDEX["examples"] = [
    "time_source": "marker"
   },
   "source_filename": "quarterly-business-review.pptx",
-  "added_at": "2026-12-04T16:48:56+00:00",
+  "added_at": "2026-12-04T19:05:43+00:00",
   "last_opened_at": null
  },
  {
@@ -216,6 +220,7 @@ window.DECKFORGE_INDEX["examples"] = [
   },
   "cover": {
    "index": 0,
+   "source_index": 1,
    "title": "Clinical Data Standards 101",
    "subtitle": "Onboarding · Statistical Programming · Ana Lima",
    "lede": "",
@@ -228,6 +233,7 @@ window.DECKFORGE_INDEX["examples"] = [
    "section": "Why standards",
    "layout": "title",
    "source_notes": "Ask who has worked with SDTM before — adapt depth accordingly.",
+   "original_notes": "Ask who has worked with SDTM before — adapt depth accordingly.",
    "time_marker": 1.0,
    "look": "neue-bridge",
    "notes_auto": false,
@@ -235,7 +241,7 @@ window.DECKFORGE_INDEX["examples"] = [
    "time_source": "marker"
   },
   "source_filename": "clinical-data-standards-101.pptx",
-  "added_at": "2026-12-04T16:48:56+00:00",
+  "added_at": "2026-12-04T19:05:43+00:00",
   "last_opened_at": null
  },
  {
@@ -292,6 +298,7 @@ window.DECKFORGE_INDEX["examples"] = [
   },
   "cover": {
    "index": 0,
+   "source_index": 1,
    "title": "Offline-First Web Apps",
    "subtitle": "Field notes from four single-file apps · Ana Lima",
    "lede": "",
@@ -304,6 +311,7 @@ window.DECKFORGE_INDEX["examples"] = [
    "section": "Why offline",
    "layout": "title",
    "source_notes": "Open with the airplane-mode demo story.",
+   "original_notes": "Open with the airplane-mode demo story.",
    "time_marker": 1.0,
    "look": "lumen-quant",
    "notes_auto": false,
@@ -311,7 +319,7 @@ window.DECKFORGE_INDEX["examples"] = [
    "time_source": "marker"
   },
   "source_filename": "offline-first-field-notes.pptx",
-  "added_at": "2026-12-04T16:48:57+00:00",
+  "added_at": "2026-12-04T19:05:43+00:00",
   "last_opened_at": null
  },
  {
@@ -368,6 +376,7 @@ window.DECKFORGE_INDEX["examples"] = [
   },
   "cover": {
    "index": 0,
+   "source_index": 1,
    "title": "Launching Lumen Notes",
    "subtitle": "Study notes that explain themselves · Launch briefing",
    "lede": "",
@@ -380,6 +389,7 @@ window.DECKFORGE_INDEX["examples"] = [
    "section": "Why",
    "layout": "title",
    "source_notes": "Thank the launch squad by name before starting.",
+   "original_notes": "Thank the launch squad by name before starting.",
    "time_marker": 1.0,
    "look": "lumen-day",
    "notes_auto": false,
@@ -387,7 +397,7 @@ window.DECKFORGE_INDEX["examples"] = [
    "time_source": "marker"
   },
   "source_filename": "launching-lumen-notes.pptx",
-  "added_at": "2026-12-04T16:48:58+00:00",
+  "added_at": "2026-12-04T19:05:44+00:00",
   "last_opened_at": null
  },
  {
@@ -444,6 +454,7 @@ window.DECKFORGE_INDEX["examples"] = [
   },
   "cover": {
    "index": 0,
+   "source_index": 1,
    "title": "Sprint 42 Review",
    "subtitle": "Platform team · two-week sprint",
    "lede": "",
@@ -451,11 +462,12 @@ window.DECKFORGE_INDEX["examples"] = [
    "captions": [],
    "tables": [],
    "images": [],
-   "notes": "Welcome everyone — I am Ana Lima. Today: Sprint 42 Review — Platform team · two-week sprint.\nWe will go through 3 parts: Sprint goal, Delivery and Next.\nSay when you will take questions.\nTransition → Sprint goal.",
+   "notes": "• Welcome everyone and introduce yourself (Ana Lima).\n• Today: Sprint 42 Review — Platform team · two-week sprint.\n• Roadmap — 3 parts: Sprint goal, Delivery and Next.\n• Say when you will take questions.\n• Next: “Sprint goal” — Make table exports 3× faster.",
    "time_min": 1.0,
    "section": "Sprint goal",
    "layout": "title",
    "source_notes": "",
+   "original_notes": "",
    "time_marker": null,
    "look": "neue-dark",
    "notes_auto": true,
@@ -463,7 +475,7 @@ window.DECKFORGE_INDEX["examples"] = [
    "time_source": "suggested"
   },
   "source_filename": "sprint-42-review.pptx",
-  "added_at": "2026-12-04T16:48:59+00:00",
+  "added_at": "2026-12-04T19:05:44+00:00",
   "last_opened_at": null
  },
  {
@@ -520,6 +532,7 @@ window.DECKFORGE_INDEX["examples"] = [
   },
   "cover": {
    "index": 0,
+   "source_index": 1,
    "title": "What Reviewers Told Us",
    "subtitle": "12 interviews · 3 sites · May 2026",
    "lede": "",
@@ -527,11 +540,12 @@ window.DECKFORGE_INDEX["examples"] = [
    "captions": [],
    "tables": [],
    "images": [],
-   "notes": "Welcome everyone — I am Ana Lima. Today: What Reviewers Told Us — 12 interviews · 3 sites · May 2026.\nWe will go through 3 parts: Method, Findings and Recommendations.\nSay when you will take questions.\nTransition → How we ran it.",
+   "notes": "• Welcome everyone and introduce yourself (Ana Lima).\n• Today: What Reviewers Told Us — 12 interviews · 3 sites · May 2026.\n• Roadmap — 3 parts: Method, Findings and Recommendations.\n• Say when you will take questions.\n• Next: “How we ran it” — 12 interviews — Clinical reviewers and statisticians.",
    "time_min": 0.8,
    "section": "Method",
    "layout": "title",
    "source_notes": "",
+   "original_notes": "",
    "time_marker": null,
    "look": "lumen-polyglot",
    "notes_auto": true,
@@ -539,7 +553,7 @@ window.DECKFORGE_INDEX["examples"] = [
    "time_source": "scaled"
   },
   "source_filename": "user-research-findings.pptx",
-  "added_at": "2026-12-04T16:48:59+00:00",
+  "added_at": "2026-12-04T19:05:44+00:00",
   "last_opened_at": null
  },
  {
@@ -596,6 +610,7 @@ window.DECKFORGE_INDEX["examples"] = [
   },
   "cover": {
    "index": 0,
+   "source_index": 1,
    "title": "Welcome to Acme",
    "subtitle": "Your first week · Data & Analytics",
    "lede": "",
@@ -603,11 +618,12 @@ window.DECKFORGE_INDEX["examples"] = [
    "captions": [],
    "tables": [],
    "images": [],
-   "notes": "Welcome everyone — I am Ana Lima. Today: Welcome to Acme — Your first week · Data & Analytics.\nWe will go through 3 parts: Welcome, People and Ways of working.\nSay when you will take questions.\nTransition → Agenda.",
+   "notes": "• Welcome everyone and introduce yourself (Ana Lima).\n• Today: Welcome to Acme — Your first week · Data & Analytics.\n• Roadmap — 3 parts: Welcome, People and Ways of working.\n• Say when you will take questions.\n• Next: “Agenda” — Monday — Accounts, laptop and buddy.",
    "time_min": 1.0,
    "section": "Welcome",
    "layout": "title",
    "source_notes": "",
+   "original_notes": "",
    "time_marker": null,
    "look": "pptx",
    "notes_auto": true,
@@ -615,7 +631,7 @@ window.DECKFORGE_INDEX["examples"] = [
    "time_source": "suggested"
   },
   "source_filename": "onboarding-week-one.pptx",
-  "added_at": "2026-12-04T16:48:59+00:00",
+  "added_at": "2026-12-04T19:05:44+00:00",
   "last_opened_at": null
  },
  {
@@ -672,6 +688,7 @@ window.DECKFORGE_INDEX["examples"] = [
   },
   "cover": {
    "index": 0,
+   "source_index": 1,
    "title": "Survival Analysis in Practice",
    "subtitle": "Hands-on workshop · Kaplan–Meier to Cox",
    "lede": "",
@@ -684,6 +701,7 @@ window.DECKFORGE_INDEX["examples"] = [
    "section": "Concepts",
    "layout": "title",
    "source_notes": "Check everyone has the notebook open.",
+   "original_notes": "Check everyone has the notebook open.",
    "time_marker": 2.0,
    "look": "neue-emerald",
    "notes_auto": false,
@@ -691,7 +709,7 @@ window.DECKFORGE_INDEX["examples"] = [
    "time_source": "marker"
   },
   "source_filename": "survival-analysis-workshop.pptx",
-  "added_at": "2026-12-04T16:48:59+00:00",
+  "added_at": "2026-12-04T19:05:44+00:00",
   "last_opened_at": null
  },
  {
@@ -743,6 +761,7 @@ window.DECKFORGE_INDEX["examples"] = [
   },
   "cover": {
    "index": 0,
+   "source_index": 1,
    "title": "Town Hall 2026",
    "subtitle": "Data & Analytics · all-hands",
    "lede": "",
@@ -750,11 +769,12 @@ window.DECKFORGE_INDEX["examples"] = [
    "captions": [],
    "tables": [],
    "images": [],
-   "notes": "Welcome everyone — I am Ana Lima. Today: Town Hall 2026 — Data & Analytics · all-hands.\nWe will go through 2 parts: Look back and Look ahead.\nSay when you will take questions.\nTransition → 2026 in numbers.",
+   "notes": "• Welcome everyone and introduce yourself (Ana Lima).\n• Today: Town Hall 2026 — Data & Analytics · all-hands.\n• Roadmap — 2 parts: Look back and Look ahead.\n• Say when you will take questions.\n• Next: “2026 in numbers” — Studies supported — 2025 38, 2026 61.",
    "time_min": 2.6,
    "section": "Look back",
    "layout": "title",
    "source_notes": "Old notes that will be rewritten.",
+   "original_notes": "Old notes that will be rewritten.",
    "time_marker": 5.0,
    "look": "stage-amber",
    "notes_auto": true,
@@ -762,7 +782,7 @@ window.DECKFORGE_INDEX["examples"] = [
    "time_source": "scaled"
   },
   "source_filename": "town-hall-2026.pptx",
-  "added_at": "2026-12-04T16:49:00+00:00",
+  "added_at": "2026-12-04T19:05:45+00:00",
   "last_opened_at": null
  }
 ];

@@ -16,11 +16,12 @@
   //   title: plain | gradient | mono | tail (last word gradient) | head (first word gradient)
   //   bullets: numbers | checks | rows (agenda) | tiles (dock) · align: left | center
   //   deco: none | scrim (cover photo) | rail (agenda bar) | rule (orange rule) | sun
+  //   brand: none | acme (Acme Corp logo; images in app/assets/brand, see `deckforge brand`)
   const L = (id, label, slide, dark, style, blurb) => ({ id, label, slide, dark, style, blurb });
   DF.LOOKS = [
-    L("acme-cover", "Acme Cover", 1, true, { title: "plain", bullets: "numbers", deco: "scrim" }, "The corporate PPTX cover: photo scrim, white type, orange accents."),
-    L("acme-agenda", "Acme Agenda", 2, false, { title: "plain", bullets: "rows", deco: "rail" }, "Corporate agenda: orange rail, numbered rows with dividers."),
-    L("acme-content", "Acme Content", 3, false, { title: "plain", bullets: "numbers", deco: "rule" }, "Crisp corporate white with an orange rule above every title."),
+    L("acme-cover", "Acme Cover", 1, true, { title: "plain", bullets: "numbers", deco: "scrim", brand: "acme" }, "The corporate PPTX cover: photo scrim, white type, orange accents."),
+    L("acme-agenda", "Acme Agenda", 2, false, { title: "plain", bullets: "rows", deco: "rail", brand: "acme" }, "Corporate agenda: orange rail, numbered rows with dividers."),
+    L("acme-content", "Acme Content", 3, false, { title: "plain", bullets: "numbers", deco: "rule", brand: "acme" }, "Crisp corporate white with an orange rule above every title."),
     L("lumen-paper", "Lumen Paper", 4, false, { title: "gradient", bullets: "numbers" }, "Warm paper, soft glass and blue→violet gradient headlines."),
     L("lumen-day", "Lumen Day", 5, false, { title: "gradient", bullets: "numbers" }, "Light glass, soft glows and generous 24px radii."),
     L("neue-bridge", "Neue Bridge", 6, false, { title: "mono", bullets: "numbers" }, "Clinical teal on a dot-grid with monospaced instrument headlines."),
@@ -105,6 +106,18 @@
     const deck = decks[decks.length - 1];
     deck.__path = clean;
     deck.__base = `${DF.config.root}${clean}/`;
+    if (deck.theme_css) {
+      // The deck's own template (theme.css, generated at import) styles the "pptx" look.
+      const href = `${deck.__base}${deck.theme_css}`;
+      if (!document.querySelector(`link[data-deck-css="${CSS.escape(clean)}"]`)) {
+        const link = document.createElement("link");
+        link.rel = "stylesheet";
+        link.href = href;
+        link.dataset.deckCss = clean;
+        document.head.appendChild(link);
+      }
+      deck.__themeCss = true;
+    }
     return deck;
   };
 
@@ -132,7 +145,10 @@
     PPTX_VARS.forEach((k) => el.style.removeProperty(`--pp-${k}`));
     el.style.removeProperty("--pp-major");
     el.style.removeProperty("--pp-minor");
-    if (look === "pptx") {
+    if (look === "pptx" && deck && deck.id) el.dataset.deck = deck.id;
+    // Decks loaded with their theme.css need no inline variables (thumbnails built
+    // from summaries, and decks imported before theme.css existed, still do).
+    if (look === "pptx" && !deck.__themeCss) {
       PPTX_VARS.forEach((k) => { if (src.colors[k]) el.style.setProperty(`--pp-${k}`, src.colors[k]); });
       if (src.major_font) el.style.setProperty("--pp-major", JSON.stringify(src.major_font));
       if (src.minor_font) el.style.setProperty("--pp-minor", JSON.stringify(src.minor_font));
@@ -255,7 +271,7 @@
     el.style.height = `${h}px`;
     el.dataset.layout = slide.layout;
     const look = DF.applyTheme(el, DF.lookFor(deck, slide, opts.look), deck);
-    const style = Object.assign({ title: "plain", bullets: "numbers", align: "left", deco: "none" }, DF.themeById(look).style);
+    const style = Object.assign({ title: "plain", bullets: "numbers", align: "left", deco: "none", brand: "none" }, DF.themeById(look).style);
     Object.entries(style).forEach(([k, v]) => { el.dataset[k] = v; });
     const sIdx = DF.sectionIndexOf(deck, slide.index);
     const section = (deck.sections || [])[sIdx];
@@ -387,6 +403,156 @@
       addPeer(win) { if (win) peers.add(win); },
       close() { if (bc) bc.close(); }
     };
+  };
+
+  // --------------------------------------------------------------------------
+  // Speaker notes: edit & save. With the DeckForge server, notes are saved into
+  // the deck (library/ or examples/). Otherwise (file:// or a static host) they
+  // are kept in this browser (localStorage) and re-applied on every load.
+  // --------------------------------------------------------------------------
+  const localKey = (deck) => `df-notes:${deck.__path}`;
+  const serverPath = (deck) => (/^(library|examples)\/[\w.-]+$/.test(deck.__path || "") ? deck.__path : null);
+
+  DF.localNotes = (deck) => {
+    try { return JSON.parse(localStorage.getItem(localKey(deck)) || "{}"); } catch (_) { return {}; }
+  };
+  DF.applyLocalNotes = (deck) => {
+    const local = DF.localNotes(deck);
+    Object.entries(local).forEach(([i, text]) => {
+      const slide = deck.slides[Number(i)];
+      if (slide && typeof text === "string") Object.assign(slide, { notes: text, notes_edited: true, notes_auto: false, __local: true });
+    });
+    return Object.keys(local).length;
+  };
+  DF.canSaveNotes = (deck) => DF.isServer && Boolean(serverPath(deck));
+
+  /** Save notes: updates = {index: text | null (revert)}. Resolves to {where, slides}. */
+  DF.saveNotes = async (deck, updates) => {
+    if (DF.canSaveNotes(deck)) {
+      try {
+        const data = await DF.api(`api/decks/${serverPath(deck)}/notes`, {
+          method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ updates })
+        });
+        const local = DF.localNotes(deck);
+        data.slides.forEach((u) => { Object.assign(deck.slides[u.index], u, { __local: false }); delete local[u.index]; });
+        localStorage.setItem(localKey(deck), JSON.stringify(local));
+        return { where: "server", slides: data.slides };
+      } catch (err) {
+        if (!/Failed to fetch|Not found|404/.test(err.message)) throw err;
+      }
+    }
+    const local = DF.localNotes(deck);
+    Object.entries(updates).forEach(([i, text]) => {
+      const slide = deck.slides[Number(i)];
+      if (text === null) {
+        delete local[i];
+        if (slide) Object.assign(slide, { notes: slide.source_notes || slide.original_notes || "", notes_edited: false, __local: false });
+      } else {
+        local[i] = text;
+        if (slide) Object.assign(slide, { notes: text, notes_edited: true, notes_auto: false, __local: true });
+      }
+    });
+    localStorage.setItem(localKey(deck), JSON.stringify(local));
+    return { where: "browser", slides: [] };
+  };
+
+  /** Ask the server to write notes for a slide from its content and neighbours. */
+  DF.suggestNotes = async (deck, index) => {
+    if (!DF.canSaveNotes(deck)) throw new Error("Suggestions need the DeckForge server (python -m deckforge serve).");
+    const data = await DF.api(`api/decks/${serverPath(deck)}/notes/suggest`, {
+      method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ index })
+    });
+    return data.notes;
+  };
+
+  /** Markdown of all notes (client-side, works offline too). */
+  DF.notesMarkdown = (deck) => {
+    const out = [`# ${deck.title} — speaker notes`, ""];
+    deck.sections.forEach((sec) => {
+      out.push(`## ${sec.name} (${DF.fmtMin(sec.budget_min)})`, "");
+      sec.slides.forEach((i) => {
+        const s = deck.slides[i];
+        out.push(`### ${i + 1}. ${s.title || "Untitled"} · ${DF.fmtMin(DF.slideTarget(deck, i))}`, "", s.notes || "_No notes._", "");
+      });
+    });
+    return out.join("\n");
+  };
+
+  /**
+   * Inline notes editor (player drawer, presenter panel). `host` shows the notes;
+   * returns {edit(), isEditing()}. Save with the button or Ctrl/Cmd+S; Esc cancels.
+   */
+  DF.notesEditor = ({ host, getDeck, getIndex, onSaved, toast }) => {
+    let editing = false;
+    const render = () => {
+      const deck = getDeck();
+      const slide = deck && deck.slides[getIndex()];
+      host.classList.remove("is-editing");
+      host.textContent = (slide && slide.notes) || "No speaker notes for this slide.";
+    };
+    const edit = () => {
+      const deck = getDeck();
+      if (!deck || editing) return;
+      const index = getIndex();
+      const slide = deck.slides[index];
+      editing = true;
+      host.classList.add("is-editing");
+      host.innerHTML = `
+        <textarea class="df-notes-text" aria-label="Speaker notes for slide ${index + 1}"></textarea>
+        <div class="df-notes-actions">
+          <button type="button" class="df-btn df-btn-primary df-btn-sm" data-n="save">Save <kbd>⌘/Ctrl S</kbd></button>
+          <button type="button" class="df-btn df-btn-sm" data-n="cancel">Cancel <kbd>Esc</kbd></button>
+          <button type="button" class="df-btn df-btn-sm df-btn-ghost" data-n="suggest" ${DF.canSaveNotes(deck) ? "" : "disabled title=\"Needs the DeckForge server\""}>✨ Suggest</button>
+          <button type="button" class="df-btn df-btn-sm df-btn-ghost" data-n="revert" ${slide.notes_edited ? "" : "disabled"}>↺ Revert</button>
+          <span class="df-notes-where">${DF.canSaveNotes(deck) ? "saves into the deck" : "saves in this browser"}</span>
+        </div>`;
+      const ta = host.querySelector("textarea");
+      ta.value = slide.notes || "";
+      ta.focus();
+      const finish = () => { editing = false; render(); };
+      const save = async (text) => {
+        try {
+          const res = await DF.saveNotes(deck, { [index]: text });
+          toast && toast(res.where === "server" ? "Notes saved" : "Notes saved in this browser");
+          finish();
+          onSaved && onSaved(index, res);
+        } catch (err) {
+          toast && toast(`Could not save: ${err.message}`);
+        }
+      };
+      ta.addEventListener("keydown", (e) => {
+        e.stopPropagation();
+        if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "s") { e.preventDefault(); save(ta.value); }
+        if (e.key === "Escape") { e.preventDefault(); finish(); }
+      });
+      host.querySelector(".df-notes-actions").addEventListener("click", async (e) => {
+        const act = e.target.closest("[data-n]");
+        if (!act) return;
+        if (act.dataset.n === "save") save(ta.value);
+        if (act.dataset.n === "cancel") finish();
+        if (act.dataset.n === "revert") save(null);
+        if (act.dataset.n === "suggest") {
+          try { ta.value = await DF.suggestNotes(deck, index); ta.focus(); } catch (err) { toast && toast(err.message); }
+        }
+      });
+    };
+    const saveIfEditing = async () => {
+      if (!editing) return;
+      const ta = host.querySelector("textarea");
+      const deck = getDeck();
+      const index = Number(ta.getAttribute("aria-label").match(/slide (\d+)/)[1]) - 1;
+      const changed = ta.value !== (deck.slides[index].notes || "");
+      editing = false;
+      if (changed) {
+        try {
+          const res = await DF.saveNotes(deck, { [index]: ta.value });
+          toast && toast(res.where === "server" ? "Notes saved" : "Notes saved in this browser");
+        } catch (err) {
+          toast && toast(`Could not save: ${err.message}`);
+        }
+      }
+    };
+    return { render, edit, saveIfEditing, isEditing: () => editing };
   };
 
   /** Resolve a sibling app page (player/presenter) from the current page. */

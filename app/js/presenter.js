@@ -59,7 +59,9 @@
           </section>
           <section class="df-panel">
             <div class="df-panel-head"><span id="pcNotesHead">Speaker notes</span>
-              <span><button type="button" class="df-hud df-btn-sm" id="pcSmaller" title="Smaller notes (−)">A−</button>
+              <span><button type="button" class="df-hud df-btn-sm" id="pcEditNotes" title="Edit notes (E)">✎ Edit <kbd>E</kbd></button>
+                    <a class="df-hud df-btn-sm" id="pcAllNotes" title="Edit all notes side by side">All notes</a>
+                    <button type="button" class="df-hud df-btn-sm" id="pcSmaller" title="Smaller notes (−)">A−</button>
                     <button type="button" class="df-hud df-btn-sm" id="pcLarger" title="Larger notes (+)">A+</button></span></div>
             <div class="df-pc-notes" id="pcNotes"></div>
           </section>
@@ -193,9 +195,9 @@
       $("pcNextLabel").textContent = "";
     }
     const notes = $("pcNotes");
-    notes.textContent = slide.notes || "No speaker notes for this slide.";
+    if (!notesEditor.isEditing()) notesEditor.render();
     notes.classList.toggle("is-empty", !slide.notes);
-    $("pcNotesHead").textContent = slide.notes_auto ? "Speaker notes · written by DeckForge" : "Speaker notes";
+    $("pcNotesHead").textContent = slide.notes_auto ? "Speaker notes · written by DeckForge" : slide.notes_edited ? "Speaker notes · edited" : "Speaker notes";
     notes.scrollTop = 0;
     $("pcCounter").textContent = `${current + 1} / ${deck.slides.length}`;
     document.querySelectorAll("#pcStrip button").forEach((b) => b.classList.toggle("is-current", Number(b.dataset.index) === current));
@@ -276,7 +278,13 @@
   }
 
   // ---------------------------------------------------------------- actions
+  const notesEditor = DF.notesEditor({
+    host: $("pcNotes"), getDeck: () => deck, getIndex: () => current, toast,
+    onSaved: () => render()
+  });
+
   function goTo(index) {
+    notesEditor.saveIfEditing();
     const next = Math.max(0, Math.min(deck.slides.length - 1, index));
     if (!running && elapsed === 0 && next > current) { toggleTimer(); toast("Timer started"); }
     current = next;
@@ -335,6 +343,7 @@
   $("pcScreens").addEventListener("click", useSecondScreen);
   $("pcTheme").addEventListener("change", () => setTheme($("pcTheme").value));
   $("pcSmaller").addEventListener("click", () => setNotesSize(notesSize - 2));
+  $("pcEditNotes").addEventListener("click", () => notesEditor.edit());
   $("pcLarger").addEventListener("click", () => setNotesSize(notesSize + 2));
   document.addEventListener("keydown", (e) => {
     if (!deck || (e.target && ["INPUT", "TEXTAREA", "SELECT"].includes(e.target.tagName))) return;
@@ -348,6 +357,7 @@
       case "r": case "R": resetTimer(); break;
       case "b": case "B": case ".": setBlack(!black); break;
       case "a": case "A": openAudience(); break;
+      case "e": case "E": e.preventDefault(); notesEditor.edit(); break;
       case "+": case "=": setNotesSize(notesSize + 2); break;
       case "-": case "_": setNotesSize(notesSize - 2); break;
       case "Escape": $("pcCallout").hidden = true; break;
@@ -372,6 +382,8 @@
       $("pcCallout").hidden = true;
       return;
     }
+    DF.applyLocalNotes(deck);
+    $("pcAllNotes").href = DF.appUrl("notes", { deck: deck.__path, back: `presenter.html${location.search}` });
     document.title = `Presenter · ${deck.title} — DeckForge`;
     $("pcTitle").textContent = deck.title;
     const start = parseInt(params.get("start") || "1", 10);

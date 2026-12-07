@@ -60,6 +60,7 @@
  "slides": [
   {
    "index": 0,
+   "source_index": 1,
    "title": "Offline-First Web Apps",
    "subtitle": "Field notes from four single-file apps · Ana Lima",
    "lede": "",
@@ -72,6 +73,7 @@
    "section": "Why offline",
    "layout": "title",
    "source_notes": "Open with the airplane-mode demo story.",
+   "original_notes": "Open with the airplane-mode demo story.",
    "time_marker": 1.0,
    "look": "lumen-quant",
    "notes_auto": false,
@@ -80,6 +82,7 @@
   },
   {
    "index": 1,
+   "source_index": 2,
    "title": "A single HTML file is a superpower",
    "subtitle": "",
    "lede": "Everything in this talk ships as one file.",
@@ -105,6 +108,7 @@
    "section": "Why offline",
    "layout": "bullets",
    "source_notes": "Pause after 'no server'.",
+   "original_notes": "Pause after 'no server'.",
    "time_marker": 2.0,
    "look": "lumen-quant",
    "notes_auto": false,
@@ -113,6 +117,7 @@
   },
   {
    "index": 2,
+   "source_index": 3,
    "title": "comerHoje — one codebase, two voices",
    "subtitle": "",
    "lede": "",
@@ -149,6 +154,7 @@
    "section": "Case studies",
    "layout": "image",
    "source_notes": "Show that the OCR model is inside the HTML file.",
+   "original_notes": "Show that the OCR model is inside the HTML file.",
    "time_marker": 3.0,
    "look": "lumen-quant",
    "notes_auto": false,
@@ -157,6 +163,7 @@
   },
   {
    "index": 3,
+   "source_index": 4,
    "title": "WorldWrapped",
    "subtitle": "",
    "lede": "",
@@ -186,6 +193,7 @@
    "section": "Case studies",
    "layout": "split",
    "source_notes": "Mention the 7.8 MB file size.",
+   "original_notes": "Mention the 7.8 MB file size.",
    "time_marker": 2.0,
    "look": "lumen-quant",
    "notes_auto": false,
@@ -194,6 +202,7 @@
   },
   {
    "index": 4,
+   "source_index": 5,
    "title": "Learning and assessment",
    "subtitle": "",
    "lede": "",
@@ -223,6 +232,7 @@
    "section": "Case studies",
    "layout": "image",
    "source_notes": "Both reuse the same IRT engine.",
+   "original_notes": "Both reuse the same IRT engine.",
    "time_marker": 2.0,
    "look": "lumen-quant",
    "notes_auto": false,
@@ -231,6 +241,7 @@
   },
   {
    "index": 5,
+   "source_index": 6,
    "title": "What we would do again",
    "subtitle": "",
    "lede": "",
@@ -297,6 +308,7 @@
    "section": "Lessons learned",
    "layout": "table",
    "source_notes": "Invite questions on the size budget.",
+   "original_notes": "Invite questions on the size budget.",
    "time_marker": 2.0,
    "look": "lumen-quant",
    "notes_auto": false,
@@ -305,6 +317,7 @@
   },
   {
    "index": 6,
+   "source_index": 7,
    "title": "Ship the file.",
    "subtitle": "Thank you! · Slides and demos: ask Ana Lima",
    "lede": "",
@@ -317,6 +330,7 @@
    "section": "Lessons learned",
    "layout": "statement",
    "source_notes": "End on the one-line takeaway.",
+   "original_notes": "End on the one-line takeaway.",
    "time_marker": 1.0,
    "look": "lumen-quant",
    "notes_auto": false,
@@ -328,12 +342,13 @@
   "theme": "lumen-quant",
   "notes": "missing"
  },
+ "theme_css": "theme.css",
  "theme": "lumen-quant",
  "max_minutes": null,
  "duration_min": 13.0,
  "library": {
   "source_filename": "offline-first-field-notes.pptx",
-  "added_at": "2026-12-04T16:48:57+00:00",
+  "added_at": "2026-12-04T19:05:43+00:00",
   "last_opened_at": null
  }
 });

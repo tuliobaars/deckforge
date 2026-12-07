@@ -91,25 +91,30 @@ def test_references_skip_external_and_inline(tmp_path):
     assert cli_main(["check", str(page)]) == 1
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason=(
-        "Assets missing from the original upload: deck/assets/brand/* (Acme logos, cover, "
-        "agenda bar) and deck/assets/video/quantskill-launch.mp4. Remove once restored."
-    ),
-)
 def test_every_reference_in_handcrafted_deck_exists():
+    # brand images are generated (`deckforge brand`), the QuantSkill films were supplied
     assert missing_references() == []
 
 
-def test_only_brand_and_video_assets_are_missing():
-    assert missing_references() == [
-        "assets/brand/Acme-agenda-bar.jpg",
-        "assets/brand/Acme-cover.jpg",
-        "assets/brand/Acme-logo-color.png",
-        "assets/brand/Acme-logo-white.png",
-        "assets/video/quantskill-launch.mp4",
-    ]
+def test_brand_images_and_films():
+    from PIL import Image
+
+    brand = deck_path("assets", "brand")
+    for name, size in (("Acme-cover.jpg", (1920, 1080)), ("Acme-agenda-bar.jpg", (900, 1600))):
+        with Image.open(brand / name) as im:
+            assert im.size == size
+    for name in ("Acme-logo-color.png", "Acme-logo-white.png"):
+        with Image.open(brand / name) as im:
+            assert im.mode == "RGBA" and im.height == 160
+    video = deck_path("assets", "video")
+    for stem in ("quantskill-launch", "quantskill-teaser"):
+        assert (video / f"{stem}.mp4").stat().st_size > 10_000_000
+        assert (video / f"{stem}.webm").stat().st_size > 1_000_000  # VP9 fallback for browsers without H.264
+        assert (video / f"{stem}-poster.png").is_file()
+    vtt = (video / "quantskill-launch.vtt").read_text(encoding="utf-8")
+    assert vtt.startswith("WEBVTT") and vtt.count("-->") == 10
+    html = deck_path("index.html").read_text(encoding="utf-8")
+    assert 'id="vtt-quantskill-launch"' in html and html.count("-->") >= 10  # inline copy for file://
 
 
 def test_export_deck(tmp_path):

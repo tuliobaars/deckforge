@@ -59,6 +59,7 @@
  "slides": [
   {
    "index": 0,
+   "source_index": 1,
    "title": "Launching Lumen Notes",
    "subtitle": "Study notes that explain themselves · Launch briefing",
    "lede": "",
@@ -71,6 +72,7 @@
    "section": "Why",
    "layout": "title",
    "source_notes": "Thank the launch squad by name before starting.",
+   "original_notes": "Thank the launch squad by name before starting.",
    "time_marker": 1.0,
    "look": "lumen-day",
    "notes_auto": false,
@@ -79,6 +81,7 @@
   },
   {
    "index": 1,
+   "source_index": 2,
    "title": "Reviewers spend 40% of their time finding context.",
    "subtitle": "Internal survey, 2026 (illustrative)",
    "lede": "",
@@ -91,6 +94,7 @@
    "section": "Why",
    "layout": "statement",
    "source_notes": "Let the number sit for a second.",
+   "original_notes": "Let the number sit for a second.",
    "time_marker": 1.0,
    "look": "lumen-day",
    "notes_auto": false,
@@ -99,6 +103,7 @@
   },
   {
    "index": 2,
+   "source_index": 3,
    "title": "What ships on Monday",
    "subtitle": "",
    "lede": "",
@@ -132,6 +137,7 @@
    "section": "What",
    "layout": "split",
    "source_notes": "Demo the explain mode live if the Wi-Fi behaves.",
+   "original_notes": "Demo the explain mode live if the Wi-Fi behaves.",
    "time_marker": 3.0,
    "look": "lumen-day",
    "notes_auto": false,
@@ -140,6 +146,7 @@
   },
   {
    "index": 3,
+   "source_index": 4,
    "title": "Designed in the open",
    "subtitle": "",
    "lede": "",
@@ -169,6 +176,7 @@
    "section": "What",
    "layout": "image",
    "source_notes": "Credit the design review group.",
+   "original_notes": "Credit the design review group.",
    "time_marker": 2.0,
    "look": "lumen-day",
    "notes_auto": false,
@@ -177,6 +185,7 @@
   },
   {
    "index": 4,
+   "source_index": 5,
    "title": "Rollout plan",
    "subtitle": "",
    "lede": "",
@@ -263,6 +272,7 @@
    "section": "How",
    "layout": "table",
    "source_notes": "Emphasise the feedback channel.",
+   "original_notes": "Emphasise the feedback channel.",
    "time_marker": 2.0,
    "look": "lumen-day",
    "notes_auto": false,
@@ -271,6 +281,7 @@
   },
   {
    "index": 5,
+   "source_index": 6,
    "title": "Ship it.",
    "subtitle": "Questions → #lumen-notes",
    "lede": "",
@@ -283,6 +294,7 @@
    "section": "How",
    "layout": "statement",
    "source_notes": "Open the floor.",
+   "original_notes": "Open the floor.",
    "time_marker": 2.0,
    "look": "lumen-day",
    "notes_auto": false,
@@ -294,12 +306,13 @@
   "theme": "lumen-day",
   "notes": "missing"
  },
+ "theme_css": "theme.css",
  "theme": "lumen-day",
  "max_minutes": null,
  "duration_min": 11.0,
  "library": {
   "source_filename": "launching-lumen-notes.pptx",
-  "added_at": "2026-12-04T16:48:58+00:00",
+  "added_at": "2026-12-04T19:05:44+00:00",
   "last_opened_at": null
  }
 }

@@ -71,7 +71,9 @@ def export_deck(
 
 # --- Reference checking ----------------------------------------------------------------
 
-_REF_RE = re.compile(r'\b(?:src|href|data-demo|data-fallback-demo|data-shot-tab)="([^"]+)"')
+_REF_RE = re.compile(
+    r'\b(?:src|href|data-demo|data-demo-poster|data-demo-captions|data-demo-fallback|data-fallback-demo|data-shot-tab)="([^"]+)"'
+)
 _EXTERNAL_RE = re.compile(r"^(?:[a-z][a-z0-9+.-]*:|#|//)", re.IGNORECASE)
 
 

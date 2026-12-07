@@ -170,7 +170,7 @@ def test_presentation_downloads(server, sample_pptx):
 def test_tools_read_only(server, sample_pptx):
     status, data = api(server, "/api/tools/check")
     assert status == 200 and data["page"] == "deck/index.html"
-    assert "assets/video/quantskill-launch.mp4" in data["missing"]
+    assert data["missing"] == []
     status, data = api(server, "/api/tools/demos")
     assert {"tealdeck.html", "rockshiny-karaoke.html"} <= {d["name"] for d in data["demos"]}
     assert all(d["url"].startswith("deck/demos/") for d in data["demos"])
@@ -205,3 +205,65 @@ def test_tools_regenerate_into_server_root(tmp_path):
     finally:
         srv.shutdown()
         srv.server_close()
+
+
+def test_notes_api(server, sample_pptx):
+    deck_id = upload(server, sample_pptx.read_bytes(), "Notes.pptx")[1]["presentation"]["id"]
+    base = f"/api/decks/library/{deck_id}"
+    status, data = api(server, f"{base}/notes", "PUT", {"updates": {"1": "• My agenda notes"}})
+    assert status == 200 and data["slides"][0]["index"] == 1
+    assert data["slides"][0]["notes"] == "• My agenda notes" and data["slides"][0]["notes_edited"] is True
+    status, _, js = call(server, f"/library/{deck_id}/deck.js")
+    assert "• My agenda notes" in js.decode("utf-8")
+
+    status, data = api(server, f"{base}/notes/suggest", "POST", {"index": 1})
+    assert status == 200 and data["notes"].startswith("• Agenda — 2 points to make:")
+    status, headers, raw = call(server, f"{base}/notes.md")
+    assert status == 200 and headers["Content-Type"].startswith("text/markdown")
+    assert "### 2. Agenda" in raw.decode("utf-8") and "• My agenda notes" in raw.decode("utf-8")
+    status, headers, raw = call(server, f"{base}/with-notes.pptx")
+    assert status == 200 and f'filename="{deck_id}-with-notes.pptx"' in headers["Content-Disposition"]
+    from pptx import Presentation
+
+    assert "• My agenda notes" in Presentation(io.BytesIO(raw)).slides[1].notes_slide.notes_text_frame.text
+
+    status, data = api(server, f"{base}/notes", "PUT", {"updates": {"1": None}})
+    assert data["slides"][0]["notes"] == "Keep the agenda short." and data["slides"][0]["notes_edited"] is False
+    assert api(server, f"{base}/notes", "PUT", {"updates": {"42": "x"}})[0] == 400
+    assert api(server, f"{base}/notes", "PUT", {"nope": 1})[0] == 400
+    assert api(server, f"{base}/notes/suggest", "POST", {"index": "1"})[0] == 400
+    assert api(server, "/api/decks/elsewhere/x/notes", "PUT", {"updates": {}})[0] == 404
+    assert api(server, f"/api/decks/library/missing/notes", "PUT", {"updates": {}})[0] == 404
+    assert call(server, f"{base}/notes", "PUT", b'{"updates": {}}', {"Content-Type": "application/json"})[0] == 403
+
+
+def test_example_notes_are_editable(tmp_path):
+    root = tmp_path / "site"
+    root.mkdir()
+    (root / "index.html").write_text("<p>menu</p>", encoding="utf-8")
+    srv = make_server(root=root, library=Library(tmp_path / "lib"))
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    try:
+        api(srv, "/api/tools/examples", "POST", {})
+        status, data = api(srv, "/api/decks/examples/sprint-42-review/notes", "PUT", {"updates": {"0": "Hello team"}})
+        assert status == 200 and data["slides"][0]["notes"] == "Hello team"
+        deck = json.loads((root / "examples" / "sprint-42-review" / "deck.json").read_text(encoding="utf-8"))
+        assert deck["slides"][0]["notes"] == "Hello team"
+    finally:
+        srv.shutdown()
+        srv.server_close()
+
+
+def test_range_requests_for_media(server):
+    path = "/deck/assets/audio/ma_all.mp3"
+    size = (REPO_ROOT / "deck/assets/audio/ma_all.mp3").stat().st_size
+    status, headers, body = call(server, path, headers={"Range": "bytes=0-99"})
+    assert status == 206 and len(body) == 100 and headers["Content-Range"] == f"bytes 0-99/{size}"
+    assert headers["Content-Type"] == "audio/mpeg"
+    status, headers, body = call(server, path, headers={"Range": "bytes=-10"})
+    assert status == 206 and body == (REPO_ROOT / "deck/assets/audio/ma_all.mp3").read_bytes()[-10:]
+    status, headers, body = call(server, path, headers={"Range": f"bytes={size + 5}-"})
+    assert status == 416 and headers["Content-Range"] == f"bytes */{size}"
+    status, headers, body = call(server, path)
+    assert status == 200 and headers["Accept-Ranges"] == "bytes" and len(body) == size
+    assert call(server, "/deck/assets/video/quantskill-launch.vtt")[1]["Content-Type"].startswith("text/vtt")

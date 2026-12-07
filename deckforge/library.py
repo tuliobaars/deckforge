@@ -211,6 +211,96 @@ class Library:
             self.write_index()
             return self.summary(deck)
 
+    # --- speaker notes -----------------------------------------------------------------
+    def set_notes(self, deck_id: str, updates: Mapping[int | str, str | None]) -> list[dict[str, Any]]:
+        """Save edited notes: ``{slide index: text}``; ``None`` reverts to the .pptx notes.
+
+        Returns the updated slides (index, notes, flags and timing, which may change
+        because suggested times take the notes' length into account).
+        """
+        with self._lock:
+            path = self._dir(deck_id)
+            deck = read_deck(path)
+            slides = deck["slides"]
+            touched = []
+            for key, text in updates.items():
+                try:
+                    i = int(key)
+                except (TypeError, ValueError):
+                    raise LibraryError(f"Invalid slide index: {key!r}") from None
+                if not 0 <= i < len(slides):
+                    raise LibraryError(f"Slide index out of range: {i}")
+                if text is not None and not isinstance(text, str):
+                    raise LibraryError("Notes must be text (or null to revert)")
+                if text is not None and len(text) > 20000:
+                    raise LibraryError("Notes are too long")
+                slide = slides[i]
+                if text is None:
+                    slide["source_notes"] = slide.get("original_notes", "")
+                    slide["notes_edited"] = False
+                else:
+                    slide["source_notes"] = text.replace("\r\n", "\n").strip()
+                    slide["notes_edited"] = True
+                touched.append(i)
+            apply_settings(deck)
+            write_deck(deck, path)
+            self.write_index()
+            keys = ("index", "notes", "notes_auto", "notes_edited", "time_min", "time_suggested", "time_source")
+            return [{k: slides[i].get(k) for k in keys} for i in sorted(set(touched))]
+
+    def suggest_notes(self, deck_id: str, index: int) -> str:
+        """Generated notes for one slide (not saved), from its content and neighbours."""
+        from .styling import generate_notes
+
+        deck = self.get(deck_id)
+        slides = deck["slides"]
+        if not 0 <= index < len(slides):
+            raise LibraryError(f"Slide index out of range: {index}")
+        return generate_notes(
+            slides[index],
+            next_slide=slides[index + 1] if index + 1 < len(slides) else None,
+            prev_slide=slides[index - 1] if index > 0 else None,
+            sections=deck["sections"],
+            slides=slides,
+            deck_title=deck.get("source_title") or deck["title"],
+            author=deck.get("author", ""),
+        )
+
+    def notes_markdown(self, deck_id: str) -> str:
+        """All speaker notes as Markdown (slide titles, target times, notes)."""
+        deck = self.get(deck_id)
+        lines = [f"# {deck['title']} — speaker notes", ""]
+        for section in deck["sections"]:
+            lines += [f"## {section['name']} ({section['budget_min']:g} min)", ""]
+            for i in section["slides"]:
+                s = deck["slides"][i]
+                lines += [f"### {i + 1}. {s.get('title') or 'Untitled'} · {s.get('time_min', 0):g} min", ""]
+                lines += [s.get("notes") or "_No notes._", ""]
+        return "\n".join(lines)
+
+    def pptx_with_notes(self, deck_id: str) -> bytes:
+        """The original .pptx with the current notes (and ``[N min]`` markers) written in."""
+        import io
+
+        from pptx import Presentation
+
+        path = self._dir(deck_id)
+        deck = read_deck(path)
+        prs = Presentation(str(path / "source.pptx"))
+        originals = list(prs.slides)
+        for s in deck["slides"]:
+            number = s.get("source_index")
+            if not number or not 1 <= number <= len(originals):
+                continue
+            text = (s.get("notes") or "").strip()
+            minutes = s.get("time_min")
+            if minutes:
+                text = f"[{minutes:g} min] {text}".strip()
+            originals[number - 1].notes_slide.notes_text_frame.text = text
+        buffer = io.BytesIO()
+        prs.save(buffer)
+        return buffer.getvalue()
+
     def path(self, deck_id: str) -> Path:
         """Folder of a presentation (validated)."""
         return self._dir(deck_id)

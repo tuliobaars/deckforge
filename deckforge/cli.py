@@ -8,8 +8,7 @@ import sys
 from pathlib import Path
 
 from . import __version__
-from .builder import DEFAULT_THEME, NOTES_MODES, STYLES, build_deck_dir
-from .export import export_standalone
+from .builder import DEFAULT_THEME, NOTES_MODES, STYLES
 from .deck import deck_demos, export_deck, missing_references, open_in_browser
 from .library import Library, LibraryError
 from .paths import library_dir
@@ -64,6 +63,7 @@ def _build_parser() -> argparse.ArgumentParser:
     p.add_argument("--deck-only", action="store_true", help="write only the deck folder (no player)")
 
     sub.add_parser("styles", help="list looks and recreate modes")
+    sub.add_parser("schema", help="write deckforge/schemas/deck.schema.json")
 
     p = sub.add_parser("parse", help="extract theme, sections, text, tables, images and notes as JSON")
     p.add_argument("pptx", type=Path)
@@ -74,6 +74,7 @@ def _build_parser() -> argparse.ArgumentParser:
     sub.add_parser("examples", help="regenerate the ten example presentations")
     sub.add_parser("demo", help="regenerate the demo pages (one per visual language)")
     sub.add_parser("demos", help="list the handcrafted deck's standalone HTML demos")
+    sub.add_parser("brand", help="regenerate the Acme brand images (logos, cover, agenda bar)")
 
     p = sub.add_parser("export", help="copy the handcrafted deck folder")
     p.add_argument("dest", nargs="?", default="DeckForge-standalone")
@@ -88,7 +89,7 @@ def main(argv: list[str] | None = None) -> int:
     args = _build_parser().parse_args(argv)
     try:
         return _dispatch(args)
-    except (FileNotFoundError, FileExistsError, PptxParseError, LibraryError, ValueError) as exc:
+    except (FileNotFoundError, FileExistsError, PptxParseError, LibraryError, ValueError) as exc:  # incl. IngestError
         print(f"deckforge: error: {exc}", file=sys.stderr)
         return 1
 
@@ -122,16 +123,17 @@ def _dispatch(args: argparse.Namespace) -> int:
         _library(args).remove(args.id)
         print(f"removed {args.id}")
     elif cmd == "build":
-        import tempfile
+        from .ingest import ingest
 
-        options = dict(theme=args.theme, notes=args.notes, max_minutes=args.max_minutes)
-        if args.deck_only:
-            deck = build_deck_dir(args.pptx, args.out, **options)
-        else:
-            with tempfile.TemporaryDirectory() as tmp:
-                deck = build_deck_dir(args.pptx, Path(tmp) / "deck", **options)
-                export_standalone(Path(tmp) / "deck", args.out, title=deck["title"])
-        print(f"built {args.out} ({len(deck['slides'])} slides, {deck['duration_min']:g} min)")
+        result = ingest(args.pptx, args.out, theme=args.theme, notes=args.notes,
+                        max_minutes=args.max_minutes, standalone=not args.deck_only)
+        deck = result.deck
+        print(f"built {args.out} ({len(deck['slides'])} slides, {deck['duration_min']:g} min, "
+              f"{sum(1 for s in deck['slides'] if s['notes_auto'])} notes written)")
+    elif cmd == "schema":
+        from .schema import write_schema_file
+
+        print(write_schema_file())
     elif cmd == "styles":
         for key, label in STYLES.items():
             print(f"{key:<16} {label}")
@@ -152,6 +154,11 @@ def _dispatch(args: argparse.Namespace) -> int:
 
         for page in build_demo_pages():
             print(page)
+    elif cmd == "brand":
+        from .brand import build_brand
+
+        for path in build_brand():
+            print(path)
     elif cmd == "demos":
         for d in deck_demos():
             print(f"{d.size_mb:6.2f} MB  {d.name}")

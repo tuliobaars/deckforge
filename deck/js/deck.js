@@ -153,7 +153,30 @@
   // ============================================================================
   // DEMO THEATRE (Standalone HTML, Screens & Video)
   // ============================================================================
-  function openTheatre({ src, title, kind = "html", badge = "Standalone HTML · Foolproof Offline" }) {
+  // Captions: "#id" points at an inline <script type="text/vtt"> block (works from file://,
+  // where Chrome blocks <track> files); anything else is loaded as a normal <track>.
+  function vttSeconds(stamp) {
+    const [h, m, s] = stamp.replace(",", ".").split(":");
+    return Number(h) * 3600 + Number(m) * 60 + Number(s);
+  }
+  function addCaptions(video, ref) {
+    if (ref.startsWith("#")) {
+      const block = document.getElementById(ref.slice(1));
+      if (!block || !window.VTTCue) return;
+      const track = video.addTextTrack("captions", "English", "en");
+      block.textContent.split(/\n\s*\n/).forEach((cue) => {
+        const m = cue.match(/(\d\d:\d\d:\d\d[.,]\d{3})\s*-->\s*(\d\d:\d\d:\d\d[.,]\d{3})\s*\n([\s\S]+)/);
+        if (m) track.addCue(new VTTCue(vttSeconds(m[1]), vttSeconds(m[2]), m[3].trim()));
+      });
+      track.mode = "showing";
+      return;
+    }
+    const track = document.createElement("track");
+    Object.assign(track, { kind: "captions", label: "English", srclang: "en", src: ref, default: true });
+    video.appendChild(track);
+  }
+
+  function openTheatre({ src, title, kind = "html", badge = "Standalone HTML · Foolproof Offline", poster = "", captions = "", fallback = "" }) {
     theatreTitle.textContent = title || "Live Demo";
     theatreBadge.textContent = badge;
     theatrePopout.href = src;
@@ -169,10 +192,22 @@
     } else if (kind === "video") {
       const vid = document.createElement("video");
       vid.className = "theatre-video";
-      vid.src = src;
+      // MP4 (H.264/AAC) first, then an optional WebM (VP9/Opus) for browsers without H.264.
+      // Only offer formats the browser can decode (avoids a wasted, aborted download).
+      const formats = [[src, 'video/mp4; codecs="avc1.640028, mp4a.40.2"'], [fallback, 'video/webm; codecs="vp9, opus"']];
+      const playable = formats.filter(([url, type]) => url && vid.canPlayType(type));
+      (playable.length ? playable : formats.filter(([url]) => url)).forEach(([url, type]) => {
+        const source = document.createElement("source");
+        source.src = url;
+        source.type = type.split(";")[0];
+        vid.appendChild(source);
+      });
       vid.controls = true;
       vid.autoplay = true;
       vid.playsInline = true;
+      vid.preload = "auto";
+      if (poster) vid.poster = poster;
+      if (captions) addCaptions(vid, captions);
       theatreBody.appendChild(vid);
     } else {
       const iframe = document.createElement("iframe");
@@ -202,7 +237,10 @@
         src: demoBtn.dataset.demo,
         title: demoBtn.dataset.demoTitle || demoBtn.textContent.trim(),
         kind,
-        badge: demoBtn.dataset.demoBadge || ({ video: "60s Film · Directed by DirectoR", image: "Screens" }[kind] || "Standalone HTML · Zero Server")
+        badge: demoBtn.dataset.demoBadge || ({ video: "Film · Directed by DirectoR", image: "Screens" }[kind] || "Standalone HTML · Zero Server"),
+        poster: demoBtn.dataset.demoPoster || "",
+        captions: demoBtn.dataset.demoCaptions || "",
+        fallback: demoBtn.dataset.demoFallback || ""
       });
       return;
     }

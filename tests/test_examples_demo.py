@@ -81,6 +81,16 @@ def test_examples_cover_every_layout(built):
     assert layouts == {"title", "section", "bullets", "split", "image", "table", "statement"}
 
 
+def test_committed_examples_match_the_schema():
+    from deckforge.schema import validate_deck
+
+    for ex in EXAMPLES:
+        folder = REPO_ROOT / "examples" / ex["id"]
+        deck = json.loads((folder / "deck.json").read_text(encoding="utf-8"))
+        assert validate_deck(deck) == [], ex["id"]
+        assert (folder / "theme.css").is_file()
+
+
 def test_committed_examples_are_present():
     index = json.loads((REPO_ROOT / "examples" / "index.json").read_text(encoding="utf-8"))
     assert [s["id"] for s in index] == [e["id"] for e in EXAMPLES]

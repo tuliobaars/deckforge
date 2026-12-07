@@ -16,7 +16,7 @@ from pathlib import Path
 
 from .paths import app_dir
 
-_APP_FILES = ("player.html", "presenter.html", "css", "js")
+_APP_FILES = ("player.html", "presenter.html", "notes.html", "css", "js", "assets")
 
 _INDEX = """<!DOCTYPE html>
 <html lang="en">

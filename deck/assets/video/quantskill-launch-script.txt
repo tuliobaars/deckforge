@@ -1,0 +1,12 @@
+QuantSkill launch film: voice-over script (macOS say: Jamie (Premium) (synthetic))
+
+[01.00-05.03]  Ask a team to rate their own skills, and almost everyone is above average.
+[05.38-08.29]  Self-reports are generous. So they make a poor measure.
+[08.84-10.38]  QuantSkill measures instead.
+[11.13-21.98]  First, you predict your score in each area you choose, from 0 to 10: R, Git, CDISC, clinical trials, PK/PD, async work and more.
+[22.43-30.34]  Then adaptive questions and multi-step scenarios find your real level. Each answer updates the model, so the next question is pitched just right.
+[30.69-33.20]  Stake your confidence — bluffing costs points.
+[33.80-40.09]  The reality check shows the gap between what you predicted and what you showed — with a PDF report for every skill category.
+[40.64-44.55]  Leads get an interview mode and a team dashboard to spot gaps across the group.
+[45.00-51.22]  Run it as a single HTML file, a Quarto page, or a Shiny app that saves progress on the server.
+[52.02-54.13]  QuantSkill. Skills, measured.

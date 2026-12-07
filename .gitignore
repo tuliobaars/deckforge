@@ -1,20 +1,21 @@
-
-# Python / Node / Playwright
+# Python / Playwright
+*.egg-info/
 *.pyc
-.DS_Store
-.RData
-.Rhistory
-.Rproj.user
-.Rproj.user/
-.Ruserdata
+__pycache__/
 .pytest_cache/
 .venv/
-DeckForge-standalone/
-__pycache__/
+venv/
 build/
-coverage/
 dist/
-node_modules/
+coverage/
 playwright-report/
 test-results/
-venv/
+node_modules/
+
+# Presentations added through the master menu / CLI
+library/
+
+# Exports
+DeckForge-standalone/
+
+.DS_Store

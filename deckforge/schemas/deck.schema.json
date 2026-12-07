@@ -1,0 +1,493 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://deckforge.local/schemas/deck.schema.json",
+  "title": "DeckForge deck",
+  "type": "object",
+  "required": [
+    "schema",
+    "id",
+    "title",
+    "source_title",
+    "subtitle",
+    "author",
+    "theme",
+    "aspect",
+    "source_theme",
+    "source",
+    "sections",
+    "slides",
+    "settings",
+    "duration_min",
+    "max_minutes",
+    "theme_css"
+  ],
+  "properties": {
+    "schema": {
+      "const": 2
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]{0,79}$"
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1
+    },
+    "source_title": {
+      "type": "string"
+    },
+    "subtitle": {
+      "type": "string"
+    },
+    "author": {
+      "type": "string"
+    },
+    "theme": {
+      "enum": [
+        "journey",
+        "acme-template",
+        "acme-cover",
+        "acme-agenda",
+        "acme-content",
+        "lumen-paper",
+        "lumen-day",
+        "neue-bridge",
+        "neue-light",
+        "neue-dark",
+        "neue-emerald",
+        "lumen-quant",
+        "lab-divider",
+        "lab-twilight",
+        "lumen-polyglot",
+        "acontecer-dusk",
+        "stage-amber",
+        "golden-hour",
+        "finale",
+        "qa-playground",
+        "pptx"
+      ]
+    },
+    "aspect": {
+      "type": "number",
+      "exclusiveMinimum": 0
+    },
+    "duration_min": {
+      "type": "number",
+      "minimum": 0
+    },
+    "max_minutes": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "exclusiveMinimum": 0
+    },
+    "theme_css": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "source_theme": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "required": [
+        "name",
+        "colors",
+        "major_font",
+        "minor_font"
+      ],
+      "properties": {
+        "name": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "colors": {
+          "type": "object",
+          "propertyNames": {
+            "enum": [
+              "dk1",
+              "lt1",
+              "dk2",
+              "lt2",
+              "accent1",
+              "accent2",
+              "accent3",
+              "accent4",
+              "accent5",
+              "accent6",
+              "hlink",
+              "folHlink"
+            ]
+          },
+          "additionalProperties": {
+            "type": "string",
+            "pattern": "^#[0-9A-F]{6}$"
+          }
+        },
+        "major_font": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "minor_font": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "source": {
+      "type": "object",
+      "required": [
+        "filename",
+        "slides_total",
+        "hidden_skipped"
+      ],
+      "properties": {
+        "filename": {
+          "type": "string"
+        },
+        "slides_total": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "hidden_skipped": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "sections": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "name",
+          "slides",
+          "budget_min"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "slides": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "budget_min": {
+            "type": "number",
+            "minimum": 0
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "slides": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "index",
+          "source_index",
+          "layout",
+          "look",
+          "title",
+          "subtitle",
+          "lede",
+          "bullets",
+          "captions",
+          "tables",
+          "images",
+          "notes",
+          "notes_auto",
+          "source_notes",
+          "original_notes",
+          "time_min",
+          "time_marker",
+          "time_suggested",
+          "time_source",
+          "section"
+        ],
+        "properties": {
+          "index": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "source_index": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "layout": {
+            "enum": [
+              "title",
+              "section",
+              "bullets",
+              "split",
+              "image",
+              "table",
+              "statement"
+            ]
+          },
+          "look": {
+            "enum": [
+              "acme-cover",
+              "acme-agenda",
+              "acme-content",
+              "lumen-paper",
+              "lumen-day",
+              "neue-bridge",
+              "neue-light",
+              "neue-dark",
+              "neue-emerald",
+              "lumen-quant",
+              "lab-divider",
+              "lab-twilight",
+              "lumen-polyglot",
+              "acontecer-dusk",
+              "stage-amber",
+              "golden-hour",
+              "finale",
+              "qa-playground",
+              "pptx"
+            ]
+          },
+          "title": {
+            "type": "string"
+          },
+          "subtitle": {
+            "type": "string"
+          },
+          "lede": {
+            "type": "string"
+          },
+          "bullets": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "text",
+                "level"
+              ],
+              "properties": {
+                "text": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "level": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 8
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "captions": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "tables": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "header",
+                "rows"
+              ],
+              "properties": {
+                "header": {
+                  "type": "boolean"
+                },
+                "rows": {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "required": [
+                        "text",
+                        "colspan",
+                        "rowspan"
+                      ],
+                      "properties": {
+                        "text": {
+                          "type": "string"
+                        },
+                        "colspan": {
+                          "type": "integer",
+                          "minimum": 1
+                        },
+                        "rowspan": {
+                          "type": "integer",
+                          "minimum": 1
+                        }
+                      },
+                      "additionalProperties": false
+                    }
+                  }
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "images": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "src",
+                "alt",
+                "width",
+                "height",
+                "supported"
+              ],
+              "properties": {
+                "src": {
+                  "type": "string",
+                  "pattern": "^images/[^/\\\\]+$"
+                },
+                "alt": {
+                  "type": "string"
+                },
+                "width": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "minimum": 1
+                },
+                "height": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "minimum": 1
+                },
+                "supported": {
+                  "type": "boolean"
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "notes": {
+            "type": "string"
+          },
+          "source_notes": {
+            "type": "string"
+          },
+          "original_notes": {
+            "type": "string"
+          },
+          "notes_auto": {
+            "type": "boolean"
+          },
+          "notes_edited": {
+            "type": "boolean"
+          },
+          "time_min": {
+            "type": "number",
+            "minimum": 0
+          },
+          "time_suggested": {
+            "type": "number",
+            "minimum": 0.25
+          },
+          "time_marker": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "time_source": {
+            "enum": [
+              "marker",
+              "suggested",
+              "scaled"
+            ]
+          },
+          "section": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "settings": {
+      "type": "object",
+      "properties": {
+        "theme": {
+          "enum": [
+            "journey",
+            "acme-template",
+            "acme-cover",
+            "acme-agenda",
+            "acme-content",
+            "lumen-paper",
+            "lumen-day",
+            "neue-bridge",
+            "neue-light",
+            "neue-dark",
+            "neue-emerald",
+            "lumen-quant",
+            "lab-divider",
+            "lab-twilight",
+            "lumen-polyglot",
+            "acontecer-dusk",
+            "stage-amber",
+            "golden-hour",
+            "finale",
+            "qa-playground",
+            "pptx"
+          ]
+        },
+        "title": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "notes": {
+          "enum": [
+            "missing",
+            "all",
+            "off"
+          ]
+        },
+        "max_minutes": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "section_budgets": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "number",
+            "minimum": 0
+          }
+        }
+      }
+    },
+    "library": {
+      "type": "object"
+    }
+  },
+  "additionalProperties": false
+}

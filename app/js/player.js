@@ -18,7 +18,7 @@
     ["→ / Space / PgDn", "Next slide"], ["← / PgUp", "Previous slide"], ["Home / End", "First / last slide"],
     ["1…9 + Enter", "Jump to slide"], ["T", "Start / pause timer (double-click resets)"], ["N", "Speaker notes"],
     ["G / O", "Overview grid"], ["P", "Presenter console (dual screen)"], ["V", "Next visual language"],
-    ["B", "Black screen"], ["F", "Fullscreen"], ["?", "This help"], ["Esc", "Close panels"], ["Click image", "Zoom"]
+    ["E", "Edit speaker notes"], ["B", "Black screen"], ["F", "Fullscreen"], ["?", "This help"], ["Esc", "Close panels"], ["Click image", "Zoom"]
   ];
 
   // ---------------------------------------------------------------- skeleton
@@ -56,7 +56,12 @@
     </footer>
     <div class="df-progress"><div class="df-progress-fill" id="dfProgress"></div></div>
     <aside class="df-notes" id="dfNotes" aria-hidden="true">
-      <div class="df-notes-head"><span id="dfNotesMeta">Speaker notes</span><button type="button" class="df-hud" id="dfNotesClose">Hide <kbd>N</kbd></button></div>
+      <div class="df-notes-head"><span id="dfNotesMeta">Speaker notes</span>
+        <span class="df-notes-tools">
+          <button type="button" class="df-hud" id="dfNotesEdit" title="Edit these notes (E)">✎ Edit <kbd>E</kbd></button>
+          <a class="df-hud" id="dfNotesAll" title="Edit all notes side by side">All notes</a>
+          <button type="button" class="df-hud" id="dfNotesClose">Hide <kbd>N</kbd></button>
+        </span></div>
       <div class="df-notes-body" id="dfNotesBody"></div>
     </aside>
     <div class="df-modal" id="dfOverview" aria-hidden="true">
@@ -98,6 +103,15 @@
     clearTimeout(toastHandle);
     toastHandle = setTimeout(() => t.classList.remove("is-on"), 1800);
   };
+  const notesEditor = DF.notesEditor({
+    host: $("dfNotesBody"), getDeck: () => deck, getIndex: () => current, toast,
+    onSaved: () => { overviewBuiltFor = null; render(false); }
+  });
+  function editNotes() {
+    if (!deck || isAudience) return;
+    toggle("dfNotes", true);
+    notesEditor.edit();
+  }
 
   // ---------------------------------------------------------------- looks
   function fillThemeSelect() {
@@ -140,13 +154,13 @@
     $("dfProgress").style.width = `${((current + 1) / deck.slides.length) * 100}%`;
     $("dfTarget").textContent = `Target · ${DF.fmtMin(DF.slideTarget(deck, current))}${section ? ` · section ${DF.fmtMin(section.budget_min)}` : ""}`;
     $("dfNotesMeta").textContent = `Slide ${current + 1}/${deck.slides.length} · ${section ? section.name : ""}`;
-    const notesBody = $("dfNotesBody");
-    notesBody.textContent = slide.notes || "No speaker notes for this slide.";
+    if (!notesEditor.isEditing()) notesEditor.render();
     document.querySelectorAll(".df-ov-card").forEach((c) => c.classList.toggle("is-current", Number(c.dataset.index) === current));
   }
 
   function goTo(index, { broadcast = true } = {}) {
     if (!deck) return;
+    notesEditor.saveIfEditing();
     if (index !== current) hideTour();
     const next = Math.max(0, Math.min(deck.slides.length - 1, index));
     const changed = next !== current;
@@ -249,6 +263,9 @@
       $("dfSectionLabel").textContent = "Not found";
       return;
     }
+    DF.applyLocalNotes(deck);
+    const here = location.pathname.split("/").pop() + location.search;
+    $("dfNotesAll").href = DF.appUrl("notes", { deck: deck.__path, back: cfg.demo ? `../demo/${here}` : here });
     document.title = `${isAudience ? "Audience · " : ""}${deck.title} — DeckForge`;
     $("dfDeckLabel").textContent = [deck.title, deck.author].filter(Boolean).join(" · ");
     current = Math.max(0, Math.min(deck.slides.length - 1, startIndex || 0));
@@ -324,6 +341,7 @@
   $("dfTimer").addEventListener("dblclick", resetTimer);
   $("dfBtnNotes").addEventListener("click", () => toggle("dfNotes"));
   $("dfNotesClose").addEventListener("click", () => toggle("dfNotes", false));
+  $("dfNotesEdit").addEventListener("click", editNotes);
   $("dfBtnGrid").addEventListener("click", () => toggle("dfOverview"));
   $("dfOvClose").addEventListener("click", () => toggle("dfOverview", false));
   $("dfBtnHelp").addEventListener("click", () => toggle("dfHelp"));
@@ -368,6 +386,7 @@
         switch (e.key) {
           case "t": case "T": toggleTimer(); break;
           case "n": case "N": toggle("dfNotes"); break;
+          case "e": case "E": e.preventDefault(); editNotes(); break;
           case "g": case "G": case "o": case "O": toggle("dfOverview"); break;
           case "p": case "P": openPresenter(); break;
           case "v": case "V": cycleTheme(); break;

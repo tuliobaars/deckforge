@@ -19,7 +19,8 @@ Deck schema (``schema: 2``)::
         "bullets": [{"text": "...", "level": 0}], "captions": ["..."],
         "tables": [{"header": true, "rows": [[{"text": "", "colspan": 1, "rowspan": 1}]]}],
         "images": [{"src": "images/x.png", "alt": "...", "width": 800, "height": 600}],
-        "notes": "...", "notes_auto": false, "source_notes": "...",
+        "notes": "...", "notes_auto": false, "notes_edited": false,
+        "source_notes": "...", "original_notes": "...", "source_index": 1,
         "time_min": 2.0, "time_marker": null, "time_suggested": 2.0,
         "time_source": "marker|suggested|scaled", "section": "..."
       }]
@@ -239,16 +240,23 @@ def apply_settings(deck: dict[str, Any], settings: Mapping[str, Any] | None = No
         raise ValueError("Section budgets must be zero or positive")
 
     slides = deck["slides"]
+    deck.setdefault("theme_css", "theme.css" if deck.get("source_theme") else None)
     for s in slides:  # decks written before schema 2
+        s.setdefault("source_index", s["index"] + 1)
         s.setdefault("source_notes", s.get("notes", ""))
+        s.setdefault("original_notes", s["source_notes"])
         s.setdefault("time_marker", s.get("time_min"))
     for i, (s, look) in enumerate(zip(slides, assign_looks(theme, slides))):
         s["look"] = look
-        write = notes_mode == "all" or (notes_mode == "missing" and not s["source_notes"].strip())
+        # Notes edited by the presenter always win over generated ones.
+        write = not s.get("notes_edited") and (
+            notes_mode == "all" or (notes_mode == "missing" and not s["source_notes"].strip())
+        )
         if write:
             s["notes"] = generate_notes(
                 s,
                 next_slide=slides[i + 1] if i + 1 < len(slides) else None,
+                prev_slide=slides[i - 1] if i > 0 else None,
                 sections=deck["sections"],
                 slides=slides,
                 deck_title=deck.get("source_title") or deck["title"],
@@ -293,8 +301,9 @@ def build_deck(
     for position, slide in enumerate(visible):
         payload = _slide_payload(slide, _web_images(slide, deck_dir))
         payload["source_notes"] = payload["notes"]
+        payload["original_notes"] = payload["notes"]
         payload["time_marker"] = payload["time_min"]
-        slides.append({"index": position, **payload})
+        slides.append({"index": position, "source_index": slide.index, **payload})
 
     cover = slides[0] if slides else {}
     theme_obj = parsed.theme
@@ -325,6 +334,7 @@ def build_deck(
         "sections": [],
         "slides": slides,
         "settings": {},
+        "theme_css": "theme.css" if theme_obj else None,
     }
     deck["sections"] = _derive_sections(slides, parsed)
     for section in deck["sections"]:
@@ -333,10 +343,30 @@ def build_deck(
     return apply_settings(deck, {"theme": theme, "title": title, "notes": notes, "max_minutes": max_minutes})
 
 
+def theme_css(deck: dict[str, Any]) -> str:
+    """CSS for the "Original PPTX template" look: the extracted colours and fonts as
+    ``--pp-*`` custom properties, scoped to this deck (``[data-deck="<id>"]``)."""
+    src = deck.get("source_theme") or {}
+    lines = [
+        f"/* DeckForge · template extracted from {deck.get('source', {}).get('filename', 'the .pptx')}"
+        f" (theme {json.dumps(src.get('name'))}). Generated — do not edit. */",
+        f'[data-theme="pptx"][data-deck="{deck["id"]}"] {{',
+    ]
+    for slot, value in (src.get("colors") or {}).items():
+        lines.append(f"  --pp-{slot}: {value};")
+    for key, var in (("major_font", "--pp-major"), ("minor_font", "--pp-minor")):
+        if src.get(key):
+            lines.append(f"  {var}: {json.dumps(src[key])};")
+    lines.append("}")
+    return "\n".join(lines) + "\n"
+
+
 def write_deck(deck: dict[str, Any], deck_dir: str | Path) -> Path:
-    """Write ``deck.json`` and ``deck.js`` into ``deck_dir``; returns the JSON path."""
+    """Write ``deck.json``, ``deck.js`` and ``theme.css`` into ``deck_dir``; returns the JSON path."""
     deck_dir = Path(deck_dir)
     deck_dir.mkdir(parents=True, exist_ok=True)
+    if deck.get("theme_css"):
+        (deck_dir / deck["theme_css"]).write_text(theme_css(deck), encoding="utf-8")
     text = json.dumps(deck, ensure_ascii=False, indent=1)
     (deck_dir / "deck.json").write_text(text + "\n", encoding="utf-8")
     (deck_dir / "deck.js").write_text(

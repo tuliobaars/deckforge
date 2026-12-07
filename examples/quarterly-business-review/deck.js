@@ -61,6 +61,7 @@
  "slides": [
   {
    "index": 0,
+   "source_index": 1,
    "title": "Quarterly Business Review",
    "subtitle": "Q3 2026 · Data Products · Ana Lima",
    "lede": "",
@@ -73,6 +74,7 @@
    "section": "Overview",
    "layout": "title",
    "source_notes": "Welcome. Frame the quarter in one sentence: adoption is up, cost per study is down.",
+   "original_notes": "Welcome. Frame the quarter in one sentence: adoption is up, cost per study is down.",
    "time_marker": 1.0,
    "look": "acme-cover",
    "notes_auto": false,
@@ -81,6 +83,7 @@
   },
   {
    "index": 1,
+   "source_index": 2,
    "title": "Agenda",
    "subtitle": "",
    "lede": "",
@@ -114,6 +117,7 @@
    "section": "Overview",
    "layout": "bullets",
    "source_notes": "Keep this under a minute — the detail is in the next slides.",
+   "original_notes": "Keep this under a minute — the detail is in the next slides.",
    "time_marker": 1.0,
    "look": "acme-agenda",
    "notes_auto": false,
@@ -122,6 +126,7 @@
   },
   {
    "index": 2,
+   "source_index": 3,
    "title": "KPIs against targets",
    "subtitle": "",
    "lede": "Four of five KPIs are on track or ahead.",
@@ -252,6 +257,7 @@
    "section": "Performance",
    "layout": "table",
    "source_notes": "Spend time on cost per study — explain the one-off validation effort.",
+   "original_notes": "Spend time on cost per study — explain the one-off validation effort.",
    "time_marker": 3.0,
    "look": "acme-content",
    "notes_auto": false,
@@ -260,6 +266,7 @@
   },
   {
    "index": 3,
+   "source_index": 4,
    "title": "Adoption keeps compounding",
    "subtitle": "",
    "lede": "Growth came mostly from self-service.",
@@ -297,6 +304,7 @@
    "section": "Performance",
    "layout": "split",
    "source_notes": "Point at the August step: that is the template catalog launch.",
+   "original_notes": "Point at the August step: that is the template catalog launch.",
    "time_marker": 3.0,
    "look": "acme-content",
    "notes_auto": false,
@@ -305,6 +313,7 @@
   },
   {
    "index": 4,
+   "source_index": 5,
    "title": "Regional performance",
    "subtitle": "",
    "lede": "",
@@ -430,6 +439,7 @@
    "section": "Performance",
    "layout": "table",
    "source_notes": "Latin America is the breakout — São Paulo hub went live in July.",
+   "original_notes": "Latin America is the breakout — São Paulo hub went live in July.",
    "time_marker": 2.0,
    "look": "acme-content",
    "notes_auto": false,
@@ -438,6 +448,7 @@
   },
   {
    "index": 5,
+   "source_index": 6,
    "title": "Risks and mitigations",
    "subtitle": "",
    "lede": "",
@@ -463,6 +474,7 @@
    "section": "Outlook",
    "layout": "bullets",
    "source_notes": "Ask for the two reviewer headcount here.",
+   "original_notes": "Ask for the two reviewer headcount here.",
    "time_marker": 2.0,
    "look": "acme-content",
    "notes_auto": false,
@@ -471,6 +483,7 @@
   },
   {
    "index": 6,
+   "source_index": 7,
    "title": "Priorities for Q4",
    "subtitle": "",
    "lede": "",
@@ -496,6 +509,7 @@
    "section": "Outlook",
    "layout": "bullets",
    "source_notes": "Close with the ask and the date of the next review.",
+   "original_notes": "Close with the ask and the date of the next review.",
    "time_marker": 2.0,
    "look": "acme-content",
    "notes_auto": false,
@@ -504,6 +518,7 @@
   },
   {
    "index": 7,
+   "source_index": 8,
    "title": "Questions?",
    "subtitle": "ana.lima@acme.example · #data-products",
    "lede": "",
@@ -516,6 +531,7 @@
    "section": "Outlook",
    "layout": "statement",
    "source_notes": "Leave the contact slide up during Q&A.",
+   "original_notes": "Leave the contact slide up during Q&A.",
    "time_marker": 3.0,
    "look": "acme-cover",
    "notes_auto": false,
@@ -527,12 +543,13 @@
   "theme": "acme-template",
   "notes": "missing"
  },
+ "theme_css": "theme.css",
  "theme": "acme-template",
  "max_minutes": null,
  "duration_min": 17.0,
  "library": {
   "source_filename": "quarterly-business-review.pptx",
-  "added_at": "2026-12-04T16:48:56+00:00",
+  "added_at": "2026-12-04T19:05:43+00:00",
   "last_opened_at": null
  }
 });

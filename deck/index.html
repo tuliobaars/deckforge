@@ -591,11 +591,21 @@
               </button>
               <button type="button" class="btn"
                       data-demo="assets/video/quantskill-launch.mp4"
+                      data-demo-fallback="assets/video/quantskill-launch.webm"
                       data-demo-kind="video"
+                      data-demo-poster="assets/video/quantskill-launch-poster.png"
+                      data-demo-captions="#vtt-quantskill-launch"
                       data-demo-title="QuantSkill — 60s Launch Film (Directed by DirectoR)"
                       data-demo-badge="Bridge to Part II · Made by DirectoR">
                 <span class="btn-icon">🎬</span> 60s Film <span style="opacity:.75; font-size:13px;">(by DirectoR)</span>
               </button>
+              <button type="button" class="btn btn-sm"
+                      data-demo="assets/video/quantskill-teaser.mp4"
+                      data-demo-fallback="assets/video/quantskill-teaser.webm"
+                      data-demo-kind="video"
+                      data-demo-poster="assets/video/quantskill-teaser-poster.png"
+                      data-demo-title="QuantSkill — 30s Teaser (Directed by DirectoR)"
+                      data-demo-badge="30s Teaser · Made by DirectoR">🎞 30s Teaser</button>
             </div>
             <div style="font-family:var(--font-mono); font-size:12.5px; color:var(--accent-ink); margin-top:-2px;">
               ↗ Bridge to Part II: QuantSkill's promo script became <strong>DirectoR</strong>, and its IRT engine became <strong>PolyglotR</strong>.
@@ -1055,6 +1065,10 @@
             <button type="button" class="dock-btn is-work-tile" data-demo="demos/quantskill.html" data-demo-title="QuantSkill — Adaptive Skill Assessment">
               <strong>QuantSkill <span>▶</span></strong><span>Offline HTML · 1.4 MB</span>
             </button>
+            <button type="button" class="dock-btn is-work-tile" data-demo="assets/video/quantskill-launch.mp4"
+                      data-demo-fallback="assets/video/quantskill-launch.webm" data-demo-kind="video" data-demo-poster="assets/video/quantskill-launch-poster.png" data-demo-captions="#vtt-quantskill-launch" data-demo-title="QuantSkill — 60s Launch Film">
+              <strong>QuantSkill Film <span>🎬</span></strong><span>60s · 1080p</span>
+            </button>
           </div>
         </div>
 
@@ -1143,6 +1157,51 @@
     <div class="notes-body" id="notesBody"></div>
   </aside>
 
+  <!-- Captions of the QuantSkill launch film (copy of assets/video/quantskill-launch.vtt, inline so
+       they also work from file://). -->
+  <script type="text/vtt" id="vtt-quantskill-launch">
+WEBVTT
+
+1
+00:00:00.950 --> 00:00:05.279
+Ask a team to rate their own skills, and almost everyone is above average.
+
+2
+00:00:05.329 --> 00:00:08.536
+Self-reports are generous. So they make a poor measure.
+
+3
+00:00:08.786 --> 00:00:10.634
+QuantSkill measures instead.
+
+4
+00:00:11.084 --> 00:00:22.229
+First, you predict your score in each area you choose, from 0 to 10: R, Git, CDISC, clinical trials, PK/PD, async work and more.
+
+5
+00:00:22.379 --> 00:00:30.591
+Then adaptive questions and multi-step scenarios find your real level. Each answer updates the model, so the next question is pitched just right.
+
+6
+00:00:30.641 --> 00:00:33.445
+Stake your confidence — bluffing costs points.
+
+7
+00:00:33.745 --> 00:00:40.344
+The reality check shows the gap between what you predicted and what you showed — with a PDF report for every skill category.
+
+8
+00:00:40.594 --> 00:00:44.802
+Leads get an interview mode and a team dashboard to spot gaps across the group.
+
+9
+00:00:44.952 --> 00:00:51.473
+Run it as a single HTML file, a Quarto page, or a Shiny app that saves progress on the server.
+
+10
+00:00:51.973 --> 00:00:54.378
+QuantSkill. Skills, measured.
+  </script>
   <script src="js/deck.js"></script>
 </body>
 </html>

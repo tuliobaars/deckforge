@@ -3,6 +3,7 @@ dual-screen presenter console and the handcrafted deck."""
 
 from __future__ import annotations
 
+import re
 import threading
 
 import pytest
@@ -75,6 +76,22 @@ def test_homepage_offline(page):
     assert page.errors == []
 
 
+def test_homepage_starts_with_a_random_look(page):
+    from deckforge.styling import LOOK_IDS
+
+    seen = set()
+    for _ in range(6):
+        page.goto(file_url("index.html"))
+        expect(page.locator("#exampleCards .df-card")).to_have_count(10)
+        look = page.locator("html").get_attribute("data-theme")
+        assert look in LOOK_IDS
+        seen.add(look)
+    assert len(seen) > 1  # 6 draws from 18 looks: identical every time is ~1e-6
+    page.goto(file_url("index.html?look=golden-hour"))
+    expect(page.locator("html")).to_have_attribute("data-theme", "golden-hour")
+    expect(page.locator("#menuTheme")).to_have_value("golden-hour")
+
+
 def test_homepage_import_recreate_and_manage(page, server, sample_pptx):
     page.goto(server.url)
     expect(page.locator("#serverStatus")).to_contain_text("Server connected")
@@ -132,7 +149,7 @@ def test_homepage_tools(page, server, sample_pptx):
     page.goto(server.url + "#tools")
     expect(page.locator("#serverStatus")).to_contain_text("Server connected")
     page.click('[data-tool="check"]')
-    expect(page.locator("#toolOutput")).to_contain_text("assets/video/quantskill-launch.mp4")
+    expect(page.locator("#toolOutput")).to_contain_text("All local references resolve")
     page.click('[data-tool="demos"]')
     expect(page.locator("#toolOutput a", has_text="tealdeck.html")).to_have_attribute("href", "deck/demos/tealdeck.html")
     page.set_input_files("#fileInput", str(sample_pptx))
@@ -333,3 +350,74 @@ def test_handcrafted_deck_html_demos(page):
     page.keyboard.press("d")  # tealdeck standalone HTML
     expect(page.locator("#theatreBody iframe")).to_have_attribute("src", "demos/tealdeck.html")
     assert page.errors == []
+
+
+# --- speaker notes editing ---------------------------------------------------------------
+
+
+def test_notes_editor_page_saves_to_server(page, server, sample_pptx):
+    item = server.library.add(sample_pptx, notes="missing")
+    page.goto(f"{server.url}app/notes.html?deck={item['path']}&back=../index.html")
+    boxes = page.locator(".df-ne-text")
+    expect(boxes).to_have_count(4)
+    expect(page.locator("#neState")).to_have_text("All changes saved")
+    expect(page.locator(".df-ne-row").nth(3).locator(".df-badge")).to_have_text("written by DeckForge")
+    boxes.nth(1).fill("• Agenda, rewritten by hand")
+    expect(page.locator("#neState")).to_have_text("Unsaved changes")
+    page.keyboard.press("Control+s")
+    expect(page.locator("#neState")).to_have_text("All changes saved")
+    expect(page.locator(".df-ne-row").nth(1).locator(".df-badge")).to_have_text("edited")
+    assert Library(server.library.root).get(item["id"])["slides"][1]["notes"] == "• Agenda, rewritten by hand"
+
+    boxes.nth(2).fill("")
+    page.locator(".df-ne-row").nth(2).locator('[data-act="suggest"]').click()
+    expect(boxes.nth(2)).to_have_value(re.compile(r"^• Walk the table: Q1 and Q2 by Region"))
+    expect(page.locator("#neState")).to_have_text("All changes saved")
+    page.locator(".df-ne-row").nth(1).locator('[data-act="revert"]').click()
+    expect(boxes.nth(1)).to_have_value("Keep the agenda short.")
+    with page.expect_download() as dl:
+        page.click("#nePptx")
+    assert dl.value.suggested_filename == f"{item['id']}-with-notes.pptx"
+    with page.expect_download() as dl:
+        page.click("#neMd")
+    assert dl.value.suggested_filename == f"{item['id']}-notes.md"
+    page.click("#neBack")
+    page.wait_for_url(server.url + "index.html")
+    assert page.errors == []
+
+
+def test_player_notes_edit_offline_keeps_edits_in_browser(page):
+    page.goto(file_url("app/player.html?deck=examples/sprint-42-review#2"))
+    expect(page.locator("#dfCounter")).to_have_text("2 / 6")
+    page.keyboard.press("e")
+    ta = page.locator("#dfNotesBody textarea")
+    expect(ta).to_be_visible()
+    expect(page.locator(".df-notes-where")).to_have_text("saves in this browser")
+    ta.fill("My offline note")
+    page.keyboard.press("ArrowRight")  # typing in the editor must not navigate
+    expect(page.locator("#dfCounter")).to_have_text("2 / 6")
+    ta.press("Control+s")
+    expect(page.locator("#dfNotesBody")).to_have_text("My offline note")
+    page.reload()
+    expect(page.locator("#dfNotesBody")).to_have_text("My offline note")
+    page.keyboard.press("ArrowRight")
+    page.keyboard.press("e")
+    page.locator("#dfNotesBody textarea").fill("Saved by navigating away")
+    page.locator("#dfNext").click()  # auto-saves the open editor
+    page.locator("#dfPrev").click()
+    expect(page.locator("#dfNotesBody")).to_have_text("Saved by navigating away")
+    page.evaluate("localStorage.clear()")
+    assert page.errors == []
+
+
+def test_check_deck_ui_script():
+    """The standalone UI checker passes: python3 tests/check_deck_ui.py (one example + synthetic)."""
+    import subprocess
+    import sys
+
+    proc = subprocess.run(
+        [sys.executable, "tests/check_deck_ui.py", "--deck", "examples/town-hall-2026", "--no-original"],
+        cwd=REPO_ROOT, capture_output=True, text=True, timeout=240, check=False,
+    )
+    assert proc.returncode == 0, proc.stdout[-3000:] + proc.stderr[-2000:]
+    assert "checks passed" in proc.stdout and "FAIL" not in proc.stdout

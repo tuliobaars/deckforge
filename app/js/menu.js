@@ -16,13 +16,14 @@
   let style = localStorage.getItem("df-import-style") || "journey";
 
   // ---------------------------------------------------------------- page look
-  const savedLook = localStorage.getItem("df-menu-theme") || "neue-dark";
-  $("menuTheme").innerHTML = DF.themeOptions(savedLook, { pptx: false });
-  DF.applyTheme(html, savedLook);
-  $("menuTheme").addEventListener("change", (e) => {
-    localStorage.setItem("df-menu-theme", e.target.value);
-    DF.applyTheme(html, e.target.value);
-  });
+  // A different look from the sample deck every time the homepage opens
+  // (?look=<id> pins one, e.g. for screenshots and tests).
+  const looks = DF.LOOKS.filter((l) => l.slide).map((l) => l.id);
+  const pinned = DF.params.get("look");
+  const startLook = looks.includes(pinned) ? pinned : looks[Math.floor(Math.random() * looks.length)];
+  $("menuTheme").innerHTML = DF.themeOptions(startLook, { pptx: false });
+  DF.applyTheme(html, startLook);
+  $("menuTheme").addEventListener("change", (e) => DF.applyTheme(html, e.target.value));
 
   // ---------------------------------------------------------------- helpers
   const ago = (iso) => {
@@ -252,6 +253,7 @@
         <div class="df-card-actions">
           <a class="df-btn df-btn-primary df-btn-sm" href="${DF.appUrl("player", { deck: item.path })}">▶ Open</a>
           <a class="df-btn df-btn-sm" href="${DF.appUrl("presenter", { deck: item.path, back: "../index.html" })}" title="Presenter console + audience screen">🖥 Present</a>
+          <a class="df-btn df-btn-sm" data-act="notes" href="${DF.appUrl("notes", { deck: item.path, back: "../index.html" })}" title="Read and edit all speaker notes">✎ Notes</a>
           ${editable ? `
             <button type="button" class="df-btn df-btn-sm df-btn-ghost" data-act="settings" title="Recreate: look, notes, timing">⚙ Recreate</button>
             <a class="df-btn df-btn-sm df-btn-ghost" data-act="standalone" href="api/presentations/${encodeURIComponent(item.id)}/standalone.zip" download title="deckforge build — player + deck, works offline">⬇ Standalone</a>
@@ -388,7 +390,12 @@
         `<tr><td><code>${id}</code></td><td>${DF.esc(label)}</td><td>${src}</td></tr>`).join("")}</table>`);
     },
     async parse() { extractJson(); },
-    async deckzip() { download("api/tools/deck.zip"); }
+    async deckzip() { download("api/tools/deck.zip"); },
+    async brand(btn) {
+      btn.textContent = "Running…";
+      const data = await DF.api("api/tools/brand", { method: "POST" });
+      showOutput("Acme brand images regenerated", `<ul>${data.files.map((f) => `<li><a href="${DF.esc(f)}" target="_blank" rel="noopener">${DF.esc(f)}</a></li>`).join("")}</ul>`);
+    }
   };
   $("toolGrid").addEventListener("click", async (e) => {
     const btn = e.target.closest("[data-tool]");

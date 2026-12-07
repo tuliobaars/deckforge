@@ -1,0 +1,17 @@
+/* DeckForge · template extracted from clinical-data-standards-101.pptx (theme "Neue Clinical"). Generated — do not edit. */
+[data-theme="pptx"][data-deck="clinical-data-standards-101"] {
+  --pp-dk1: #000000;
+  --pp-lt1: #FFFFFF;
+  --pp-dk2: #0F1720;
+  --pp-lt2: #EEECE1;
+  --pp-accent1: #0E8F83;
+  --pp-accent2: #3A62C9;
+  --pp-accent3: #7650B6;
+  --pp-accent4: #8064A2;
+  --pp-accent5: #4BACC6;
+  --pp-accent6: #F79646;
+  --pp-hlink: #0000FF;
+  --pp-folHlink: #800080;
+  --pp-major: "Source Sans Pro";
+  --pp-minor: "Source Sans Pro";
+}

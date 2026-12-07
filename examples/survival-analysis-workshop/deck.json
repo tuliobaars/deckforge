@@ -59,6 +59,7 @@
  "slides": [
   {
    "index": 0,
+   "source_index": 1,
    "title": "Survival Analysis in Practice",
    "subtitle": "Hands-on workshop · Kaplan–Meier to Cox",
    "lede": "",
@@ -71,6 +72,7 @@
    "section": "Concepts",
    "layout": "title",
    "source_notes": "Check everyone has the notebook open.",
+   "original_notes": "Check everyone has the notebook open.",
    "time_marker": 2.0,
    "look": "neue-emerald",
    "notes_auto": false,
@@ -79,6 +81,7 @@
   },
   {
    "index": 1,
+   "source_index": 2,
    "title": "Key ideas",
    "subtitle": "",
    "lede": "",
@@ -99,11 +102,12 @@
    "captions": [],
    "tables": [],
    "images": [],
-   "notes": "Key ideas.\nCover 3 points: Time-to-event, Censoring and Hazard.\nTransition → Reading a Kaplan–Meier curve.",
+   "notes": "• Key ideas — 3 points to make:\n  – Time-to-event — Not just whether, but when\n  – Censoring — Incomplete follow-up is information\n  – Hazard — The instantaneous risk at time t\n• Next: “Reading a Kaplan–Meier curve” — Steps are events.",
    "time_min": 1.75,
    "section": "Concepts",
    "layout": "bullets",
    "source_notes": "",
+   "original_notes": "",
    "time_marker": null,
    "look": "neue-emerald",
    "notes_auto": true,
@@ -112,6 +116,7 @@
   },
   {
    "index": 2,
+   "source_index": 3,
    "title": "Reading a Kaplan–Meier curve",
    "subtitle": "",
    "lede": "",
@@ -145,6 +150,7 @@
    "section": "Concepts",
    "layout": "split",
    "source_notes": "Ask: where is the median for each arm? Give them 30 seconds.",
+   "original_notes": "Ask: where is the median for each arm? Give them 30 seconds.",
    "time_marker": 4.0,
    "look": "neue-emerald",
    "notes_auto": false,
@@ -153,6 +159,7 @@
   },
   {
    "index": 3,
+   "source_index": 4,
    "title": "Cox model output",
    "subtitle": "",
    "lede": "",
@@ -256,11 +263,12 @@
     }
    ],
    "images": [],
-   "notes": "Cox model output.\nThe table has 3 rows across 4 columns (Term, HR, 95% CI, p); call out the row that matters most.\nMention: Illustrative model on simulated data.\nTransition → Checking assumptions.",
+   "notes": "• Walk the table: HR, 95% CI and p by Term (3 rows).\n  – Treatment — HR 0.62, 95% CI 0.48–0.80, p <0.001\n  – Age (10y) — HR 1.18, 95% CI 1.05–1.33, p 0.006\n  – ECOG 1 vs 0 — HR 1.41, 95% CI 1.09–1.82, p 0.009\n• Source: Illustrative model on simulated data.\n• Link back to “Reading a Kaplan–Meier curve” — Steps are events.\n• Next: “Checking assumptions” — Proportional hazards — Schoenfeld residuals.",
    "time_min": 2.25,
    "section": "Modelling",
    "layout": "table",
    "source_notes": "",
+   "original_notes": "",
    "time_marker": null,
    "look": "neue-emerald",
    "notes_auto": true,
@@ -269,6 +277,7 @@
   },
   {
    "index": 4,
+   "source_index": 5,
    "title": "Checking assumptions",
    "subtitle": "",
    "lede": "",
@@ -289,11 +298,12 @@
    "captions": [],
    "tables": [],
    "images": [],
-   "notes": "Checking assumptions.\nCover 3 points: Proportional hazards, Functional form and Influence.\nTransition → Your turn.",
+   "notes": "• Checking assumptions — 3 points to make:\n  – Proportional hazards — Schoenfeld residuals\n  – Functional form — Martingale residuals\n  – Influence — dfbeta plots\n• Link back to “Cox model output” — Illustrative model on simulated data.\n• Next: “Your turn” — Exercise 3 in the notebook — 15 minutes.",
    "time_min": 1.75,
    "section": "Modelling",
    "layout": "bullets",
    "source_notes": "",
+   "original_notes": "",
    "time_marker": null,
    "look": "neue-emerald",
    "notes_auto": true,
@@ -302,6 +312,7 @@
   },
   {
    "index": 5,
+   "source_index": 6,
    "title": "Your turn",
    "subtitle": "Exercise 3 in the notebook — 15 minutes",
    "lede": "",
@@ -314,6 +325,7 @@
    "section": "Practice",
    "layout": "statement",
    "source_notes": "Walk around the room.",
+   "original_notes": "Walk around the room.",
    "time_marker": 15.0,
    "look": "neue-emerald",
    "notes_auto": false,
@@ -325,12 +337,13 @@
   "theme": "neue-emerald",
   "notes": "missing"
  },
+ "theme_css": "theme.css",
  "theme": "neue-emerald",
  "max_minutes": null,
  "duration_min": 26.75,
  "library": {
   "source_filename": "survival-analysis-workshop.pptx",
-  "added_at": "2026-12-04T16:48:59+00:00",
+  "added_at": "2026-12-04T19:05:44+00:00",
   "last_opened_at": null
  }
 }

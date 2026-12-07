@@ -12,7 +12,7 @@ from .paths import app_dir, deck_path, demo_dir, examples_dir, index_path, libra
 from .pptx_parser import ParsedPresentation, PptxParseError, parse_pptx
 from .server import make_server, run_app
 
-__version__ = "0.2.0"
+__version__ = "0.3.0"
 
 __all__ = [
     "THEMES",

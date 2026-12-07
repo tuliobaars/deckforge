@@ -19,9 +19,14 @@ websites cannot drive the local server)::
     POST   /api/tools/parse                   body: raw .pptx -> extraction JSON
     POST   /api/tools/examples                (= deckforge examples)
     POST   /api/tools/demo                    (= deckforge demo)
+    POST   /api/tools/brand                   (= deckforge brand)
     GET    /api/tools/check                   (= deckforge check)
     GET    /api/tools/demos                   (= deckforge demos)
     GET    /api/tools/deck.zip                (= deckforge export)
+    PUT    /api/decks/<library|examples>/<id>/notes          {"updates": {index: text|null}}
+    POST   /api/decks/<library|examples>/<id>/notes/suggest  {"index": n} -> generated notes
+    GET    /api/decks/<library|examples>/<id>/notes.md       all notes as Markdown
+    GET    /api/decks/<library|examples>/<id>/with-notes.pptx  original .pptx + current notes
 
 Static files come from the repository root; ``/library/...`` maps to the library folder.
 Dot-files (``.git`` …) are never served.
@@ -31,6 +36,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import shutil
 import sys
 import webbrowser
@@ -66,6 +72,8 @@ class DeckRequestHandler(SimpleHTTPRequestHandler):
         ".json": "application/json",
         ".mp3": "audio/mpeg",
         ".mp4": "video/mp4",
+        ".webm": "video/webm",
+        ".vtt": "text/vtt",
         ".svg": "image/svg+xml",
         ".webp": "image/webp",
         ".wasm": "application/wasm",
@@ -82,6 +90,8 @@ class DeckRequestHandler(SimpleHTTPRequestHandler):
             self._dispatch("GET")
         elif self._is_hidden(path):
             self.send_error(HTTPStatus.NOT_FOUND)
+        elif self.headers.get("Range") and Path(self.translate_path(self.path)).is_file():
+            self._send_range(Path(self.translate_path(self.path)), self.headers["Range"])
         else:
             super().do_GET()
 
@@ -96,6 +106,9 @@ class DeckRequestHandler(SimpleHTTPRequestHandler):
 
     def do_PATCH(self) -> None:  # noqa: N802
         self._dispatch("PATCH")
+
+    def do_PUT(self) -> None:  # noqa: N802
+        self._dispatch("PUT")
 
     def do_DELETE(self) -> None:  # noqa: N802
         self._dispatch("DELETE")
@@ -121,6 +134,8 @@ class DeckRequestHandler(SimpleHTTPRequestHandler):
             })
         if parts[:2] == ["api", "tools"] and len(parts) == 3:
             return self._tool(method, parts[2])
+        if parts[:2] == ["api", "decks"] and len(parts) >= 5:
+            return self._deck_route(method, parts[2], parts[3], parts[4:])
         if parts == ["api", "examples"] and method == "GET":
             index = self.server.examples_root / "index.json"
             items = json.loads(index.read_text(encoding="utf-8")) if index.is_file() else []
@@ -152,6 +167,31 @@ class DeckRequestHandler(SimpleHTTPRequestHandler):
                 return self._send_file(archive, "application/zip", f"{parts[2]}-standalone.zip", delete=True)
         self._send_json({"ok": False, "error": "Not found"}, HTTPStatus.NOT_FOUND)
 
+    # --- per-deck notes (library and examples) ------------------------------------------
+    def _deck_route(self, method: str, prefix: str, deck_id: str, rest: list[str]) -> None:
+        lib = self.server.libraries.get(prefix)
+        if lib is None:
+            raise LibraryError(f"Unknown presentation: {prefix}/{deck_id}")
+        if rest == ["notes"] and method == "PUT":
+            body = self._read_json()
+            if not isinstance(body, dict) or not isinstance(body.get("updates"), dict):
+                raise LibraryError('Expected {"updates": {index: text}}')
+            return self._send_json({"ok": True, "slides": lib.set_notes(deck_id, body["updates"])})
+        if rest == ["notes", "suggest"] and method == "POST":
+            body = self._read_json()
+            index = body.get("index") if isinstance(body, dict) else None
+            if not isinstance(index, int):
+                raise LibraryError('Expected {"index": n}')
+            return self._send_json({"ok": True, "index": index, "notes": lib.suggest_notes(deck_id, index)})
+        if rest == ["notes.md"] and method == "GET":
+            data = lib.notes_markdown(deck_id).encode("utf-8")
+            return self._send_bytes(data, "text/markdown; charset=utf-8", f"{deck_id}-notes.md")
+        if rest == ["with-notes.pptx"] and method == "GET":
+            data = lib.pptx_with_notes(deck_id)
+            ctype = "application/vnd.openxmlformats-officedocument.presentationml.presentation"
+            return self._send_bytes(data, ctype, f"{deck_id}-with-notes.pptx")
+        self._send_json({"ok": False, "error": "Not found"}, HTTPStatus.NOT_FOUND)
+
     # --- tools (the CLI as buttons) ---------------------------------------------------
     def _tool(self, method: str, name: str) -> None:
         srv = self.server
@@ -180,6 +220,12 @@ class DeckRequestHandler(SimpleHTTPRequestHandler):
             with srv.tool_lock:
                 pages = build_demo_pages(srv.root / "demo")
             return self._send_json({"ok": True, "pages": [p.relative_to(srv.root).as_posix() for p in pages]})
+        if name == "brand" and method == "POST":
+            from .brand import build_brand
+
+            with srv.tool_lock:
+                files = build_brand([srv.root / "deck" / "assets" / "brand", srv.root / "app" / "assets" / "brand"])
+            return self._send_json({"ok": True, "files": [p.relative_to(srv.root).as_posix() for p in files]})
         if name == "check" and method == "GET":
             page = srv.root / "deck" / "index.html"
             return self._send_json({"ok": True, "page": "deck/index.html", "missing": missing_references(page)})
@@ -269,7 +315,40 @@ class DeckRequestHandler(SimpleHTTPRequestHandler):
     def end_headers(self) -> None:
         if not urlsplit(self.path).path.startswith("/api/"):
             self.send_header("Cache-Control", "no-cache")
+            self.send_header("Accept-Ranges", "bytes")
         super().end_headers()
+
+    def _send_range(self, path: Path, header: str) -> None:
+        """Serve a single ``bytes=`` range (needed for seeking in audio/video)."""
+        size = path.stat().st_size
+        match = re.fullmatch(r"bytes=(\d*)-(\d*)", header.strip())
+        if not match or not any(match.groups()):
+            return super().do_GET()
+        first, last = match.groups()
+        if first:
+            start, end = int(first), min(int(last) if last else size - 1, size - 1)
+        else:  # suffix range: the last N bytes
+            start, end = max(0, size - int(last)), size - 1
+        if start >= size or start > end:
+            self.send_response(HTTPStatus.REQUESTED_RANGE_NOT_SATISFIABLE)
+            self.send_header("Content-Range", f"bytes */{size}")
+            self.send_header("Content-Length", "0")
+            self.end_headers()
+            return
+        self.send_response(HTTPStatus.PARTIAL_CONTENT)
+        self.send_header("Content-Type", self.guess_type(str(path)))
+        self.send_header("Content-Range", f"bytes {start}-{end}/{size}")
+        self.send_header("Content-Length", str(end - start + 1))
+        self.end_headers()
+        with open(path, "rb") as fh:
+            fh.seek(start)
+            remaining = end - start + 1
+            while remaining > 0:
+                chunk = fh.read(min(1 << 16, remaining))
+                if not chunk:
+                    break
+                self.wfile.write(chunk)
+                remaining -= len(chunk)
 
     @staticmethod
     def _is_hidden(path: str) -> bool:
@@ -305,6 +384,7 @@ class DeckServer(ThreadingHTTPServer):
         self.examples_root = examples_root
         self.verbose = verbose
         self.tool_lock = threading.Lock()
+        self.libraries = {"library": library, "examples": Library(examples_root, url_prefix="examples")}
         super().__init__(address, partial(DeckRequestHandler, directory=str(root)))
 
     @property

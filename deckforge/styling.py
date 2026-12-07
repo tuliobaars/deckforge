@@ -149,23 +149,136 @@ def fit_times(
 
 
 # --- generated speaker notes -------------------------------------------------------------
+#
+# Notes are short bullet points written from the slide's own content *and* its context:
+# the previous slide (to link back), the next slide (to set up the transition) and the
+# section it belongs to. Each bullet is a full phrase taken from the slide, never a
+# truncated fragment, so the presenter can read them at a glance and edit them freely.
 
+BULLET = "•"
+SUB = "  –"
 _FILENAME_RE = re.compile(r"\.\w{2,4}$")
-_LABEL_RE = re.compile(r"^([^:]{2,60}?):\s+")
+_LABEL_RE = re.compile(r"^([^:]{2,60}?):\s+(.+)$", re.DOTALL)
+
+
+def _clean(text: str) -> str:
+    return " ".join((text or "").split())
+
+
+def _brief(text: str, limit: int = 90) -> str:
+    """Shorten at a word boundary (whole words only) and drop trailing punctuation."""
+    text = _clean(text).rstrip(" .;:,")
+    if len(text) <= limit:
+        return text
+    cut = text[:limit].rsplit(" ", 1)[0].rstrip(" ,;:–—-")
+    return cut + "…"
+
+
+def _sentence(text: str) -> str:
+    text = _clean(text)
+    if not text:
+        return ""
+    return text if text[-1] in ".!?…”\"" else text + "."
 
 
 def _point(text: str) -> str:
-    match = _LABEL_RE.match(text)
+    """A bullet as a readable phrase: 'Label: detail' becomes 'Label — detail'."""
+    match = _LABEL_RE.match(_clean(text))
     if match:
-        return match.group(1)
-    words = text.split()
-    return " ".join(words[:9]) + ("…" if len(words) > 9 else "")
+        return f"{match.group(1)} — {match.group(2)}"
+    return _clean(text)
 
 
 def _join(items: list[str]) -> str:
     if len(items) <= 1:
         return "".join(items)
     return ", ".join(items[:-1]) + " and " + items[-1]
+
+
+def _cells(row: Sequence[dict[str, Any]]) -> list[str]:
+    """Row text with merged (colspan) cells expanded so columns line up with the header."""
+    out: list[str] = []
+    for cell in row:
+        out.append(_clean(cell.get("text", "")))
+        out.extend([""] * (int(cell.get("colspan", 1) or 1) - 1))
+    return out
+
+
+_NUMERIC_RE = re.compile(r"^[−+\-~≈<>±$€£]*\d")
+
+
+def _row_text(label: str, header: Sequence[str], cells: Sequence[str]) -> str:
+    """'Europe — Q2 210, Q3 248' for numbers; 'PLAT-318 — Summary: Loader; Status: Done' for text."""
+    values = [(h, v) for h, v in zip(header, cells) if v] if header else [("", v) for v in cells if v]
+    if not values:
+        return label
+    if all(_NUMERIC_RE.match(v) for _, v in values):
+        return f"{label} — " + ", ".join(f"{h} {v}".strip() for h, v in values)
+    return f"{label} — " + "; ".join(f"{h}: {v}" if h else v for h, v in values)
+
+
+_DISCLAIMER_RE = re.compile(r"\s*\b(illustrative|example) (figures|data)\.?", re.IGNORECASE)
+
+
+def key_phrase(slide: dict[str, Any] | None) -> str:
+    """The single most informative line of a slide (lede, subtitle, first point, caption)."""
+    if not slide:
+        return ""
+    for candidate in (slide.get("lede"), slide.get("subtitle")):
+        if candidate and _clean(candidate):
+            return _brief(candidate)
+    for bullet in slide.get("bullets", []):
+        if bullet.get("level", 0) == 0 and _clean(bullet["text"]):
+            return _brief(_point(bullet["text"]))
+    for caption in slide.get("captions", []):
+        text = _DISCLAIMER_RE.sub("", caption).strip()
+        if text and not text.lower().startswith("source"):
+            return _brief(text)
+    for table in slide.get("tables", []):
+        rows = table["rows"][1:] if table.get("header") else table["rows"]
+        header = _cells(table["rows"][0]) if table.get("header") and table["rows"] else []
+        if rows:
+            cells = _cells(rows[0])
+            return _brief(_row_text(cells[0], header[1:], cells[1:]))
+    return ""
+
+
+def _ref(slide: dict[str, Any] | None) -> str:
+    """'“Title” — key phrase' for links to the previous / next slide."""
+    if not slide:
+        return ""
+    title = _clean(slide.get("title") or "") or "the next slide"
+    phrase = key_phrase(slide)
+    return f"“{title}”" + (f" — {phrase}" if phrase and phrase != title else "")
+
+
+def _table_points(table: dict[str, Any]) -> list[str]:
+    rows = table["rows"]
+    if not rows:
+        return []
+    header = _cells(rows[0]) if table.get("header") else []
+    body = rows[1:] if header else rows
+    lines = []
+    if header:
+        what = _join([h for h in header[1:] if h]) or "the values"
+        lines.append(f"{BULLET} Walk the table: {what} by {header[0] or 'row'} ({len(body)} rows).")
+    shown = body if len(body) <= 4 else body[:3]
+    for row in shown:
+        cells = _cells(row)
+        if not cells or not cells[0]:
+            continue
+        lines.append(f"{SUB} {_row_text(cells[0], header[1:], cells[1:])}")
+    if len(body) > len(shown):
+        more = len(body) - len(shown)
+        lines.append(f"{SUB} …and {more} more row{'s' if more > 1 else ''} — pick the one that matters most.")
+    return lines
+
+
+def _section_of(slide: dict[str, Any], sections: Sequence[dict[str, Any]]) -> tuple[int, dict[str, Any] | None]:
+    for i, s in enumerate(sections):
+        if slide.get("index") in s["slides"]:
+            return i, s
+    return -1, None
 
 
 def generate_notes(
@@ -176,59 +289,73 @@ def generate_notes(
     slides: Sequence[dict[str, Any]] = (),
     deck_title: str,
     author: str = "",
+    prev_slide: dict[str, Any] | None = None,
 ) -> str:
-    """Write presenter notes for a slide from its content (deterministic, offline)."""
-    title = (slide.get("title") or "").strip()
-    subtitle = (slide.get("subtitle") or "").strip().replace("\n", " · ")
+    """Write bullet-point presenter notes for a slide from its content and its neighbours."""
+    title = _clean(slide.get("title") or "")
+    subtitle = _clean((slide.get("subtitle") or "").replace("\n", " · "))
     layout = slide.get("layout")
-    lines: list[str] = []
+    s_idx, section = _section_of(slide, sections)
+    out: list[str] = []
+
     if layout == "title":
-        intro = f"Welcome everyone{f' — I am {author}' if author else ''}."
-        lines.append(f"{intro} Today: {title or deck_title}{f' — {subtitle}' if subtitle else ''}.")
+        out.append(f"{BULLET} Welcome everyone{f' and introduce yourself ({author})' if author else ''}.")
+        out.append(f"{BULLET} Today: {title or deck_title}{f' — {subtitle}' if subtitle else ''}.")
         names = [s["name"] for s in sections]
         if len(names) > 1:
-            lines.append(f"We will go through {len(names)} parts: {_join(names)}.")
-        lines.append("Say when you will take questions.")
+            out.append(f"{BULLET} Roadmap — {len(names)} parts: {_join(names)}.")
+        out.append(f"{BULLET} Say when you will take questions.")
     elif layout == "section":
-        number = next((i + 1 for i, s in enumerate(sections) if slide["index"] in s["slides"]), None)
-        lines.append(f"Section {number} of {len(sections)}: {title}." if number else f"New section: {title}.")
-        if subtitle:
-            lines.append(f"Frame it as: {subtitle}.")
-        section = next((s for s in sections if slide["index"] in s["slides"]), None)
-        upcoming = [
-            slides[i]["title"]
-            for i in (section["slides"] if section else [])
-            if i > slide["index"] and i < len(slides) and slides[i].get("title")
-        ]
+        out.append(f"{BULLET} Section {s_idx + 1} of {len(sections)}: {title}{f' — {subtitle}' if subtitle else ''}.")
+        if s_idx > 0:
+            prev_section = sections[s_idx - 1]
+            covered = [slides[i]["title"] for i in prev_section["slides"] if i < len(slides) and slides[i].get("title")
+                       and slides[i].get("layout") not in ("section", "title")][:3]
+            if covered:
+                out.append(f"{BULLET} Close “{prev_section['name']}” in one sentence: {_join(covered)}.")
+        upcoming = [slides[i]["title"] for i in (section["slides"] if section else [])
+                    if i > slide.get("index", 0) and i < len(slides) and slides[i].get("title")]
         if upcoming:
-            lines.append(f"In this part: {_join(upcoming[:4])}.")
+            out.append(f"{BULLET} In this section: {_join(upcoming[:4])}.")
     elif layout == "statement":
         quoted = title if title[:1] in "\"“'‘" else f"“{title}”"
-        lines.append(f"Pause on {quoted}{'' if quoted[-2:-1] in '.!?' else '.'}{f' {subtitle}.' if subtitle else ''} Let it land before moving on.")
+        out.append(f"{BULLET} Pause on {quoted} and let it land.")
+        if subtitle:
+            out.append(f"{BULLET} {_sentence(subtitle)}")
+        if prev_slide is not None and prev_slide.get("layout") not in ("title",):
+            out.append(f"{BULLET} It sums up {_ref(prev_slide)}.")
     else:
-        lines.append(f"{title}." if title else "Walk through this slide.")
-        if slide.get("lede"):
-            lines.append(f"Key message: {slide['lede'].strip()}")
-        points = [_point(b["text"]) for b in slide.get("bullets", []) if b.get("level", 0) == 0]
-        if points:
-            lines.append(f"Cover {len(points)} point{'s' if len(points) > 1 else ''}: {_join(points)}.")
+        lede = _clean(slide.get("lede") or "")
+        points = [b for b in slide.get("bullets", []) if _clean(b["text"])]
+        top = [b for b in points if b.get("level", 0) == 0]
+        if lede:
+            out.append(f"{BULLET} Key message: {_sentence(lede)}")
+        elif top and title:
+            out.append(f"{BULLET} {title}: {_sentence(_point(top[0]['text']))}" if len(top) == 1 else f"{BULLET} {title} — {len(top)} points to make:")
+        elif title and not (slide.get("tables") or slide.get("images")):
+            out.append(f"{BULLET} {_sentence(title)}")
+        if len(top) > 1 or (lede and top):
+            for b in points[:8]:
+                prefix = SUB if b.get("level", 0) == 0 else "      ·"
+                out.append(f"{prefix} {_point(b['text'])}")
         for table in slide.get("tables", []):
-            rows = table["rows"]
-            header = [c["text"] for c in rows[0]] if table.get("header") and rows else []
-            body = len(rows) - (1 if header else 0)
-            cols = max((len(r) for r in rows), default=0)
-            what = f" ({', '.join(h for h in header if h)})" if header else ""
-            lines.append(f"The table has {body} rows across {cols} columns{what}; call out the row that matters most.")
-        alts = [i["alt"] for i in slide.get("images", []) if i.get("alt") and not _FILENAME_RE.search(i["alt"])]
+            out.extend(_table_points(table))
+        alts = [_clean(i["alt"]) for i in slide.get("images", []) if i.get("alt") and not _FILENAME_RE.search(i["alt"])]
         if alts:
-            lines.append(f"Point to the visual: {_join(alts[:3])}.")
+            out.append(f"{BULLET} Show the visual: {_join(alts[:3])}.")
         elif slide.get("images"):
-            lines.append("Point to the visual and say what the audience should notice.")
+            out.append(f"{BULLET} Show the visual and say what the audience should notice.")
         for caption in slide.get("captions", [])[:1]:
-            lines.append(f"Mention: {caption}")
+            label = "Source" if caption.lower().startswith(("source", "illustrative")) else "Note"
+            text = caption.split(":", 1)[1] if caption.lower().startswith("source:") else caption
+            out.append(f"{BULLET} {label}: {_sentence(text.strip())}")
+        if prev_slide is not None and prev_slide.get("layout") not in ("title", "section"):
+            out.append(f"{BULLET} Link back to {_ref(prev_slide)}.")
+        elif prev_slide is not None and prev_slide.get("layout") == "section" and section:
+            out.append(f"{BULLET} Opens “{section['name']}”.")
+
     if next_slide is not None:
-        nxt = (next_slide.get("title") or "").strip()
-        lines.append(f"Transition → {nxt}." if nxt else "Transition to the next slide.")
+        out.append(f"{BULLET} Next: {_ref(next_slide)}.")
     else:
-        lines.append("Close: thank the audience and invite questions.")
-    return "\n".join(lines)
+        out.append(f"{BULLET} Close: thank the audience and invite questions.")
+    return "\n".join(out)

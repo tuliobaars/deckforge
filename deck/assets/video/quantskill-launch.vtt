@@ -1,0 +1,41 @@
+WEBVTT
+
+1
+00:00:00.950 --> 00:00:05.279
+Ask a team to rate their own skills, and almost everyone is above average.
+
+2
+00:00:05.329 --> 00:00:08.536
+Self-reports are generous. So they make a poor measure.
+
+3
+00:00:08.786 --> 00:00:10.634
+QuantSkill measures instead.
+
+4
+00:00:11.084 --> 00:00:22.229
+First, you predict your score in each area you choose, from 0 to 10: R, Git, CDISC, clinical trials, PK/PD, async work and more.
+
+5
+00:00:22.379 --> 00:00:30.591
+Then adaptive questions and multi-step scenarios find your real level. Each answer updates the model, so the next question is pitched just right.
+
+6
+00:00:30.641 --> 00:00:33.445
+Stake your confidence — bluffing costs points.
+
+7
+00:00:33.745 --> 00:00:40.344
+The reality check shows the gap between what you predicted and what you showed — with a PDF report for every skill category.
+
+8
+00:00:40.594 --> 00:00:44.802
+Leads get an interview mode and a team dashboard to spot gaps across the group.
+
+9
+00:00:44.952 --> 00:00:51.473
+Run it as a single HTML file, a Quarto page, or a Shiny app that saves progress on the server.
+
+10
+00:00:51.973 --> 00:00:54.378
+QuantSkill. Skills, measured.
