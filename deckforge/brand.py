@@ -23,7 +23,6 @@ from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont
 from .paths import app_dir, deck_path
 
 ORANGE, RED, AMBER, INK, AUBERGINE = "#ff671f", "#eb3300", "#ff9e1b", "#101820", "#6c1d45"
-FILES = ("Acme-logo-color.png", "Acme-logo-white.png", "Acme-cover.jpg", "Acme-agenda-bar.jpg")
 
 _BOLD_CANDIDATES = (
     "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",

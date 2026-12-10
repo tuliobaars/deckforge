@@ -12,6 +12,9 @@
   --pp-accent6: #F79646;
   --pp-hlink: #0000FF;
   --pp-folHlink: #800080;
+  --pp-bg: #FFFFFF;
+  --pp-text: #000000;
+  --pp-title: #000000;
   --pp-major: "Georgia";
   --pp-minor: "Verdana";
 }

@@ -248,6 +248,41 @@ class Library:
             keys = ("index", "notes", "notes_auto", "notes_edited", "time_min", "time_suggested", "time_source")
             return [{k: slides[i].get(k) for k in keys} for i in sorted(set(touched))]
 
+    def set_times(self, deck_id: str, updates: Mapping[int | str, float | None]) -> list[dict[str, Any]]:
+        """Set slide target times by hand: ``{slide index: minutes}``; ``None`` clears."""
+        with self._lock:
+            path = self._dir(deck_id)
+            deck = read_deck(path)
+            slides = deck["slides"]
+            for key, minutes in updates.items():
+                try:
+                    i = int(key)
+                except (TypeError, ValueError):
+                    raise LibraryError(f"Invalid slide index: {key!r}") from None
+                if not 0 <= i < len(slides):
+                    raise LibraryError(f"Slide index out of range: {i}")
+                if minutes is not None:
+                    try:
+                        minutes = float(minutes)
+                    except (TypeError, ValueError):
+                        raise LibraryError("Minutes must be a number (or null to clear)") from None
+                    if not 0 < minutes <= 120:
+                        raise LibraryError("Minutes must be between 0 and 120")
+                slides[i]["time_override"] = minutes
+            apply_settings(deck)
+            write_deck(deck, path)
+            self.write_index()
+            return self._timing(deck)
+
+    @staticmethod
+    def _timing(deck: Mapping[str, Any]) -> dict[str, Any]:
+        keys = ("index", "time_min", "time_suggested", "time_source", "time_override")
+        return {
+            "slides": [{k: s.get(k) for k in keys} for s in deck["slides"]],
+            "sections": [{"name": s["name"], "budget_min": s["budget_min"]} for s in deck["sections"]],
+            "duration_min": deck["duration_min"],
+        }
+
     def suggest_notes(self, deck_id: str, index: int) -> str:
         """Generated notes for one slide (not saved), from its content and neighbours."""
         from .styling import generate_notes

@@ -275,3 +275,99 @@ def test_cli_parse_reports_errors(tmp_path, capsys):
     bogus.write_bytes(b"nope")
     assert cli_main(["parse", str(bogus)]) == 1
     assert "Not a readable .pptx" in capsys.readouterr().err
+
+
+# --- template: background, text styles, dark templates, logo --------------------------------
+
+from lxml import etree  # noqa: E402
+
+from deckforge.authoring import DeckWriter, add_master_picture  # noqa: E402
+
+P_NS = "http://schemas.openxmlformats.org/presentationml/2006/main"
+A_NS = "http://schemas.openxmlformats.org/drawingml/2006/main"
+
+
+def _set_background(element, inner_xml: str) -> None:
+    """Replace the <p:bg> of a master or slide element with ``inner_xml`` (a p:bgPr body)."""
+    c_sld = element.find(f"{{{P_NS}}}cSld")
+    old = c_sld.find(f"{{{P_NS}}}bg")
+    if old is not None:
+        c_sld.remove(old)
+    bg = etree.fromstring(f'<p:bg xmlns:p="{P_NS}" xmlns:a="{A_NS}"><p:bgPr>{inner_xml}<a:effectLst/></p:bgPr></p:bg>')
+    c_sld.insert(0, bg)
+
+
+def test_default_template(sample_pptx):
+    t = parse_pptx(sample_pptx).template
+    assert (t.background, t.background_kind, t.dark) == ("#FFFFFF", "solid", False)
+    assert (t.title_color, t.body_color) == ("#000000", "#000000")
+    assert (t.title_font, t.body_font, t.title_size_pt, t.body_size_pt) == ("Calibri", "Calibri", 44.0, 32.0)
+    assert t.color_map["bg1"] == "lt1" and t.logo is None
+
+
+def test_dark_template_and_logo(tmp_path):
+    logo = tmp_path / "logo.png"
+    from PIL import Image as PILImage
+
+    PILImage.new("RGBA", (400, 100), (255, 103, 31, 255)).save(logo)
+    w = DeckWriter("Dark", theme_colors={"dk1": "0B1020", "lt1": "F5F7FF", "accent1": "22D3EE"},
+                   major_font="Inter", dark_template=True, master_logo=logo, master_logo_box=(0.8, 0.05, 0.16, 0.1))
+    w.title_slide("Hello", "World")
+    out = tmp_path / "images"
+    parsed = parse_pptx(w.save(tmp_path / "dark.pptx"), image_dir=out)
+    t = parsed.template
+    assert t.color_map["bg1"] == "dk1" and t.dark is True
+    assert (t.background, t.title_color, t.body_color) == ("#0B1020", "#F5F7FF", "#F5F7FF")
+    assert t.title_font == "Inter"
+    assert t.logo is not None and (t.logo.image.width_px, t.logo.image.height_px) == (400, 100)
+    assert round(t.logo.left, 2) == 0.8 and round(t.logo.width, 2) == 0.16
+    assert round(t.logo.height * parsed.slide_height / (t.logo.width * parsed.slide_width), 2) == 0.25  # aspect kept
+    assert (out / "template-logo.png").read_bytes() == logo.read_bytes()
+
+
+def test_large_master_picture_is_not_a_logo(tmp_path):
+    from PIL import Image as PILImage
+
+    backdrop = tmp_path / "backdrop.png"
+    PILImage.new("RGB", (1600, 900), (10, 20, 30)).save(backdrop)
+    w = DeckWriter("Backdrop")
+    add_master_picture(w.prs, backdrop, (0, 0, 1, 1))
+    w.statement("Hi")
+    assert parse_pptx(w.save(tmp_path / "b.pptx")).template.logo is None
+
+
+@pytest.mark.parametrize(
+    ("inner", "expected", "kind"),
+    [
+        ('<a:solidFill><a:srgbClr val="123456"/></a:solidFill>', "#123456", "solid"),
+        ('<a:solidFill><a:schemeClr val="accent1"/></a:solidFill>', "#4F81BD", "solid"),
+        # Office's "darker 50%" / "lighter 80%" variants (HLS luminance modifiers)
+        ('<a:solidFill><a:schemeClr val="accent1"><a:lumMod val="50000"/></a:schemeClr></a:solidFill>', "#254061", "solid"),
+        ('<a:solidFill><a:schemeClr val="tx2"><a:lumMod val="20000"/><a:lumOff val="80000"/></a:schemeClr></a:solidFill>', "#C6D9F1", "solid"),
+        ('<a:gradFill><a:gsLst><a:gs pos="100000"><a:srgbClr val="FFFFFF"/></a:gs>'
+         '<a:gs pos="0"><a:srgbClr val="102030"/></a:gs></a:gsLst></a:gradFill>', "#102030", "gradient"),
+    ],
+)
+def test_master_background_resolution(tmp_path, inner, expected, kind):
+    prs = Presentation()
+    _set_background(prs.slide_masters[0]._element, inner)
+    prs.slides.add_slide(prs.slide_layouts[6])
+    prs.save(tmp_path / "bg.pptx")
+    t = parse_pptx(tmp_path / "bg.pptx").template
+    assert (t.background, t.background_kind) == (expected, kind)
+
+
+def test_slide_background_override(tmp_path):
+    prs = Presentation()
+    plain = prs.slides.add_slide(prs.slide_layouts[6])
+    special = prs.slides.add_slide(prs.slide_layouts[6])
+    _set_background(special._element, '<a:solidFill><a:srgbClr val="FF0000"/></a:solidFill>')
+    prs.save(tmp_path / "s.pptx")
+    slides = parse_pptx(tmp_path / "s.pptx").slides
+    assert [s.background for s in slides] == [None, "#FF0000"]
+    assert plain is not None
+
+
+def test_template_in_json(sample_pptx):
+    data = json.loads(parse_pptx(sample_pptx).to_json())
+    assert data["template"]["background"] == "#FFFFFF" and data["template"] == data["templates"][0]

@@ -71,7 +71,7 @@ def test_health_themes_examples(server):
     assert api(server, "/api/health") == (200, {"ok": True, "app": "deckforge"})
     status, data = api(server, "/api/styles")
     assert status == 200 and len(data["themes"]) == 19 and len(data["looks"]) == 18
-    assert set(data["modes"]) == {"journey", "acme-template"} and data["default"] == "neue-light"
+    assert set(data["modes"]) == {"journey", "acme-template", "match"} and data["default"] == "neue-light"
     assert set(data["notes"]) == {"missing", "all", "off"}
     status, data = api(server, "/api/examples")
     assert [p["id"] for p in data["presentations"]][:1] == ["all-teach-all-learn"]
@@ -217,7 +217,8 @@ def test_notes_api(server, sample_pptx):
     assert "• My agenda notes" in js.decode("utf-8")
 
     status, data = api(server, f"{base}/notes/suggest", "POST", {"index": 1})
-    assert status == 200 and data["notes"].startswith("• Agenda — 2 points to make:")
+    assert status == 200 and data["notes"].startswith("• Agenda — 2 points to")
+    assert "• Tip: Say roughly how long each part takes" in data["notes"]  # agenda, found via the thesaurus
     status, headers, raw = call(server, f"{base}/notes.md")
     assert status == 200 and headers["Content-Type"].startswith("text/markdown")
     assert "### 2. Agenda" in raw.decode("utf-8") and "• My agenda notes" in raw.decode("utf-8")
@@ -267,3 +268,16 @@ def test_range_requests_for_media(server):
     status, headers, body = call(server, path)
     assert status == 200 and headers["Accept-Ranges"] == "bytes" and len(body) == size
     assert call(server, "/deck/assets/video/quantskill-launch.vtt")[1]["Content-Type"].startswith("text/vtt")
+
+
+def test_times_and_settings_api(server, sample_pptx):
+    deck_id = upload(server, sample_pptx.read_bytes(), "Timing.pptx")[1]["presentation"]["id"]
+    base = f"/api/decks/library/{deck_id}"
+    status, data = api(server, f"{base}/times", "PUT", {"updates": {"2": 6}})
+    assert status == 200 and data["slides"][2]["time_source"] == "edited" and data["duration_min"] >= 6
+    assert api(server, f"{base}/times", "PUT", {"updates": {"2": -1}})[0] == 400
+    status, data = api(server, f"{base}/settings", "PATCH", {"notes": "all", "max_minutes": 4, "theme": "match"})
+    assert status == 200 and data["presentation"]["theme"] == "match" and data["duration_min"] <= 4
+    assert data["presentation"]["notes_written"] == 4
+    assert api(server, f"{base}/settings", "PATCH", {"theme": "nope"})[0] == 400
+    assert api(server, f"{base}/settings", "PATCH", ["x"])[0] == 400

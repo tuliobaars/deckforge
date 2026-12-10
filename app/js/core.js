@@ -41,7 +41,8 @@
   ];
   DF.MODES = [
     { id: "journey", label: "Journey — morph through all 18 looks" },
-    { id: "acme-template", label: "Acme template (sample slides 1–3)" }
+    { id: "acme-template", label: "Acme template (sample slides 1–3)" },
+    { id: "match", label: "Match my template — closest of the 18 looks" }
   ];
   DF.themeById = (id) => DF.LOOKS.find((t) => t.id === id) || null;
   DF.THEMES = DF.LOOKS; // backwards-compatible alias
@@ -148,12 +149,18 @@
     if (look === "pptx" && deck && deck.id) el.dataset.deck = deck.id;
     // Decks loaded with their theme.css need no inline variables (thumbnails built
     // from summaries, and decks imported before theme.css existed, still do).
+    ["--pp-bg", "--pp-text", "--pp-title"].forEach((v) => el.style.removeProperty(v));
     if (look === "pptx" && !deck.__themeCss) {
       PPTX_VARS.forEach((k) => { if (src.colors[k]) el.style.setProperty(`--pp-${k}`, src.colors[k]); });
-      if (src.major_font) el.style.setProperty("--pp-major", JSON.stringify(src.major_font));
-      if (src.minor_font) el.style.setProperty("--pp-minor", JSON.stringify(src.minor_font));
+      [["background", "--pp-bg"], ["body_color", "--pp-text"], ["title_color", "--pp-title"]].forEach(([key, v]) => {
+        if (src[key]) el.style.setProperty(v, src[key]);
+      });
+      const major = src.title_font || src.major_font;
+      const minor = src.body_font || src.minor_font;
+      if (major) el.style.setProperty("--pp-major", JSON.stringify(major));
+      if (minor) el.style.setProperty("--pp-minor", JSON.stringify(minor));
     }
-    el.dataset.dark = DF.themeById(look).dark ? "true" : "false";
+    el.dataset.dark = look === "pptx" ? (src.dark ? "true" : "false") : DF.themeById(look).dark ? "true" : "false";
     return look;
   };
 
@@ -323,9 +330,40 @@
         body = `${eyebrow}<h2 class="df-h-title">${title}</h2>${lede}${bulletsHtml(slide.bullets)}`;
     }
     el.innerHTML = `<div class="df-slide-bg"></div><div class="df-slide-inner">${body}${captions}</div>`;
+    if (look === "pptx") {
+      // The imported template: its per-slide background and the logo placed on its master.
+      if (slide.background) el.style.setProperty("--pp-bg", slide.background);
+      const logo = deck.source_theme && deck.source_theme.logo;
+      if (logo && deck.__base !== undefined) {
+        const img = DF.el("img", "df-template-logo");
+        img.src = (deck.__base || "") + logo.src;
+        img.alt = "";
+        Object.assign(img.style, { left: `${logo.left * 100}%`, top: `${logo.top * 100}%`, width: `${logo.width * 100}%` });
+        el.appendChild(img);
+      }
+    }
     if (opts.number) el.insertAdjacentHTML("beforeend", `<span class="df-slide-num">${opts.number}</span>`);
+    // Stagger order for entrance animations: elements arrive one after another.
+    let order = 0;
+    el.querySelectorAll(ANIMATED).forEach((node) => {
+      node.classList.add("df-anim");
+      if (node.matches(".df-media, .df-template-logo")) node.classList.add("df-anim-media");
+      node.style.setProperty("--i", String(Math.min(order++, 12)));
+    });
     return el;
   };
+  const ANIMATED = ".df-eyebrow, .df-h-display, .df-h-title, .df-lede, .df-feat > li, .df-media, .df-table-card, " +
+    ".df-section-chips, .df-title-rule, .df-captions";
+
+  // --------------------------------------------------------------------------
+  // Motion: slide transitions can be switched off (M in the player) and follow
+  // the OS "reduce motion" setting.
+  // --------------------------------------------------------------------------
+  DF.motion = () => {
+    const reduced = global.matchMedia && global.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    return !reduced && localStorage.getItem("df-motion") !== "off";
+  };
+  DF.setMotion = (on) => localStorage.setItem("df-motion", on ? "on" : "off");
 
   /** Shrink text until the slide content fits its canvas (needs the slide in the DOM). */
   DF.fit = (slideEl) => {
@@ -341,21 +379,43 @@
   };
 
   /** Place a rendered slide inside `container`, scaled to fit; keeps scaling on resize. */
-  DF.mount = (container, slideEl, deck) => {
+  DF.mount = (container, slideEl, deck) => DF.show(container, slideEl, deck, { animate: false });
+
+  /**
+   * Show a slide, optionally with a transition: the previous slide fades out underneath
+   * while the new one fades in (so colours morph between looks) and its elements arrive
+   * one after another (title, text, each bullet, media). `direction` -1 = going back.
+   */
+  DF.show = (container, slideEl, deck, { animate = false, direction = 1 } = {}) => {
     const { w, h } = DF.canvasSize(deck);
     let frame = container.querySelector(":scope > .df-frame");
     if (!frame) {
       frame = DF.el("div", "df-frame");
       container.replaceChildren(frame);
     }
-    frame.replaceChildren(slideEl);
+    const previous = [...frame.children];
+    slideEl.classList.add("is-current");
+    if (animate && DF.motion()) {
+      previous.forEach((old) => {
+        old.classList.remove("is-current", "df-enter");
+        old.classList.add("df-leave");
+        old.setAttribute("aria-hidden", "true");
+        setTimeout(() => old.remove(), 650);
+      });
+      slideEl.dataset.dir = direction < 0 ? "back" : "fwd";
+      slideEl.classList.add("df-enter");
+      setTimeout(() => slideEl.classList.remove("df-enter"), 2200);
+      frame.appendChild(slideEl);
+    } else {
+      frame.replaceChildren(slideEl);
+    }
     const rescale = () => {
       const cw = container.clientWidth;
       const ch = container.clientHeight || cw * (h / w);
       const scale = Math.min(cw / w, ch / h) || 0;
       frame.style.width = `${w * scale}px`;
       frame.style.height = `${h * scale}px`;
-      slideEl.style.transform = `scale(${scale})`;
+      frame.querySelectorAll(":scope > .df-slide").forEach((node) => { node.style.transform = `scale(${scale})`; });
     };
     rescale();
     DF.fit(slideEl);
@@ -402,6 +462,59 @@
       on(fn) { listeners.push(fn); },
       addPeer(win) { if (win) peers.add(win); },
       close() { if (bc) bc.close(); }
+    };
+  };
+
+  /** A small shared toast (pages that do not have their own). */
+  DF.toast = (text) => {
+    let t = document.getElementById("dfSharedToast");
+    if (!t) {
+      t = DF.el("div", "df-toast");
+      t.id = "dfSharedToast";
+      t.setAttribute("role", "status");
+      document.body.appendChild(t);
+    }
+    t.textContent = text;
+    t.classList.add("is-on");
+    clearTimeout(t.__timer);
+    t.__timer = setTimeout(() => t.classList.remove("is-on"), 2200);
+  };
+
+  /**
+   * Autosave: collect changes with schedule(partial) and save them `delay` ms after
+   * the last change (changes are merged per key). flush() saves right away.
+   * onState(state, detail) receives "dirty" | "saving" | "saved" | "error".
+   */
+  DF.autosaver = ({ save, delay = 900, onState }) => {
+    let pending = null;
+    let timer = null;
+    let running = Promise.resolve();
+    const state = (st, detail) => onState && onState(st, detail);
+    const run = () => {
+      clearTimeout(timer);
+      if (!pending) return running;
+      const payload = pending;
+      pending = null;
+      state("saving");
+      running = running.then(async () => {
+        try {
+          state("saved", await save(payload));
+        } catch (err) {
+          pending = Object.assign({}, payload, pending || {});
+          state("error", err);
+        }
+      });
+      return running;
+    };
+    return {
+      schedule(partial) {
+        pending = Object.assign(pending || {}, partial);
+        state("dirty");
+        clearTimeout(timer);
+        timer = setTimeout(run, delay);
+      },
+      flush: run,
+      hasPending: () => Boolean(pending)
     };
   };
 
@@ -479,86 +592,86 @@
   };
 
   /**
-   * Inline notes editor (player drawer, presenter panel). `host` shows the notes;
-   * returns {edit(), isEditing()}. Save with the button or Ctrl/Cmd+S; Esc cancels.
+   * Inline notes editor (player drawer, presenter panel). `host` shows the notes.
+   * Autosaves while you type; Done (or Esc, Ctrl/Cmd+S) closes the editor.
    */
   DF.notesEditor = ({ host, getDeck, getIndex, onSaved, toast }) => {
-    let editing = false;
+    let editing = null; // { index, ta, saver }
     const render = () => {
       const deck = getDeck();
       const slide = deck && deck.slides[getIndex()];
       host.classList.remove("is-editing");
       host.textContent = (slide && slide.notes) || "No speaker notes for this slide.";
     };
+    const close = async () => {
+      if (!editing) return;
+      const { saver } = editing;
+      editing = null;
+      await saver.flush();
+      render();
+    };
     const edit = () => {
       const deck = getDeck();
       if (!deck || editing) return;
       const index = getIndex();
       const slide = deck.slides[index];
-      editing = true;
       host.classList.add("is-editing");
       host.innerHTML = `
         <textarea class="df-notes-text" aria-label="Speaker notes for slide ${index + 1}"></textarea>
         <div class="df-notes-actions">
-          <button type="button" class="df-btn df-btn-primary df-btn-sm" data-n="save">Save <kbd>⌘/Ctrl S</kbd></button>
-          <button type="button" class="df-btn df-btn-sm" data-n="cancel">Cancel <kbd>Esc</kbd></button>
+          <button type="button" class="df-btn df-btn-primary df-btn-sm" data-n="done">Done <kbd>Esc</kbd></button>
           <button type="button" class="df-btn df-btn-sm df-btn-ghost" data-n="suggest" ${DF.canSaveNotes(deck) ? "" : "disabled title=\"Needs the DeckForge server\""}>✨ Suggest</button>
           <button type="button" class="df-btn df-btn-sm df-btn-ghost" data-n="revert" ${slide.notes_edited ? "" : "disabled"}>↺ Revert</button>
-          <span class="df-notes-where">${DF.canSaveNotes(deck) ? "saves into the deck" : "saves in this browser"}</span>
+          <span class="df-notes-where" data-n-state>${DF.canSaveNotes(deck) ? "autosaves into the deck" : "autosaves in this browser"}</span>
         </div>`;
       const ta = host.querySelector("textarea");
+      const status = host.querySelector("[data-n-state]");
       ta.value = slide.notes || "";
       ta.focus();
-      const finish = () => { editing = false; render(); };
-      const save = async (text) => {
-        try {
-          const res = await DF.saveNotes(deck, { [index]: text });
-          toast && toast(res.where === "server" ? "Notes saved" : "Notes saved in this browser");
-          finish();
-          onSaved && onSaved(index, res);
-        } catch (err) {
-          toast && toast(`Could not save: ${err.message}`);
+      const saver = DF.autosaver({
+        delay: 800,
+        save: (updates) => DF.saveNotes(deck, updates),
+        onState: (st, detail) => {
+          if (!status.isConnected) return;
+          status.textContent = { dirty: "editing…", saving: "saving…", error: `not saved: ${detail && detail.message}` }[st]
+            || (detail && detail.where === "browser" ? "saved in this browser ✓" : "saved ✓");
+          status.dataset.state = st;
+          if (st === "saved") onSaved && onSaved(index, detail);
         }
-      };
+      });
+      editing = { index, ta, saver };
+      ta.addEventListener("input", () => saver.schedule({ [index]: ta.value }));
       ta.addEventListener("keydown", (e) => {
         e.stopPropagation();
-        if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "s") { e.preventDefault(); save(ta.value); }
-        if (e.key === "Escape") { e.preventDefault(); finish(); }
+        if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "s") { e.preventDefault(); close(); }
+        if (e.key === "Escape") { e.preventDefault(); close(); }
       });
       host.querySelector(".df-notes-actions").addEventListener("click", async (e) => {
         const act = e.target.closest("[data-n]");
         if (!act) return;
-        if (act.dataset.n === "save") save(ta.value);
-        if (act.dataset.n === "cancel") finish();
-        if (act.dataset.n === "revert") save(null);
+        if (act.dataset.n === "done") close();
+        if (act.dataset.n === "revert") {
+          await saver.flush();
+          try {
+            await DF.saveNotes(deck, { [index]: null });
+            toast && toast("Original notes restored");
+            editing = null;
+            render();
+            onSaved && onSaved(index);
+          } catch (err) { toast && toast(err.message); }
+        }
         if (act.dataset.n === "suggest") {
-          try { ta.value = await DF.suggestNotes(deck, index); ta.focus(); } catch (err) { toast && toast(err.message); }
+          try { ta.value = await DF.suggestNotes(deck, index); saver.schedule({ [index]: ta.value }); ta.focus(); } catch (err) { toast && toast(err.message); }
         }
       });
     };
-    const saveIfEditing = async () => {
-      if (!editing) return;
-      const ta = host.querySelector("textarea");
-      const deck = getDeck();
-      const index = Number(ta.getAttribute("aria-label").match(/slide (\d+)/)[1]) - 1;
-      const changed = ta.value !== (deck.slides[index].notes || "");
-      editing = false;
-      if (changed) {
-        try {
-          const res = await DF.saveNotes(deck, { [index]: ta.value });
-          toast && toast(res.where === "server" ? "Notes saved" : "Notes saved in this browser");
-        } catch (err) {
-          toast && toast(`Could not save: ${err.message}`);
-        }
-      }
-    };
-    return { render, edit, saveIfEditing, isEditing: () => editing };
+    return { render, edit, saveIfEditing: close, isEditing: () => Boolean(editing) };
   };
 
   /** Resolve a sibling app page (player/presenter) from the current page. */
   DF.appUrl = (page, params) => {
-    const q = new URLSearchParams(params);
-    return `${DF.config.root}app/${page}.html?${q.toString()}`;
+    const q = new URLSearchParams(params).toString();
+    return `${DF.config.root}app/${page}.html${q ? `?${q}` : ""}`;
   };
 
   /** Tell the server a library deck was opened (for "recently used" ordering). */

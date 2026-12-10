@@ -283,6 +283,25 @@
     onSaved: () => render()
   });
 
+  // Autosave of the presentation state: position and timing survive a reload.
+  const stateKey = () => `df-presenter:${deck.__path}`;
+  function persist() {
+    if (!deck) return;
+    localStorage.setItem(stateKey(), JSON.stringify({ index: current, elapsed, slideSpent, sectionSpent, at: Date.now() }));
+  }
+  function restore() {
+    try {
+      const st = JSON.parse(localStorage.getItem(stateKey()) || "null");
+      if (!st || Date.now() - st.at > 12 * 3600 * 1000 || !st.elapsed) return false;
+      elapsed = st.elapsed;
+      slideSpent = st.slideSpent || [];
+      sectionSpent = st.sectionSpent || [];
+      if (!params.get("start")) current = Math.min(deck.slides.length - 1, st.index || 0);
+      toast(`Restored your timing: ${DF.fmtClock(elapsed)} elapsed — press T to continue, R to reset`);
+      return true;
+    } catch (_) { return false; }
+  }
+
   function goTo(index) {
     notesEditor.saveIfEditing();
     const next = Math.max(0, Math.min(deck.slides.length - 1, index));
@@ -290,9 +309,11 @@
     current = next;
     render();
     broadcast();
+    persist();
   }
   function toggleTimer() {
     running = !running;
+    if (!running) persist();
     clearInterval(timerHandle);
     if (running) {
       timerHandle = setInterval(() => {
@@ -301,6 +322,7 @@
         const s = DF.sectionIndexOf(deck, current);
         sectionSpent[s] = (sectionSpent[s] || 0) + 1;
         renderTimers();
+        if (elapsed % 5 === 0) persist();
       }, 1000);
     }
     renderTimers();
@@ -312,6 +334,7 @@
     slideSpent = [];
     sectionSpent = [];
     renderTimers();
+    localStorage.removeItem(stateKey());
     toast("Timer reset");
   }
   function setBlack(on) {
@@ -388,6 +411,7 @@
     $("pcTitle").textContent = deck.title;
     const start = parseInt(params.get("start") || "1", 10);
     current = Number.isFinite(start) ? Math.max(0, Math.min(deck.slides.length - 1, start - 1)) : 0;
+    restore();
     channel = DF.channel(deck.__path);
     channel.on((msg) => {
       if (msg.type === "hello") { audienceSeen = Date.now(); broadcast(); renderConn(); }

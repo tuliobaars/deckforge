@@ -46,6 +46,7 @@
       "enum": [
         "journey",
         "acme-template",
+        "match",
         "acme-cover",
         "acme-agenda",
         "acme-content",
@@ -97,7 +98,14 @@
         "name",
         "colors",
         "major_font",
-        "minor_font"
+        "minor_font",
+        "background",
+        "dark",
+        "title_color",
+        "body_color",
+        "title_font",
+        "body_font",
+        "logo"
       ],
       "properties": {
         "name": {
@@ -105,6 +113,76 @@
             "string",
             "null"
           ]
+        },
+        "background": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^#[0-9A-F]{6}$"
+        },
+        "dark": {
+          "type": "boolean"
+        },
+        "title_color": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^#[0-9A-F]{6}$"
+        },
+        "body_color": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^#[0-9A-F]{6}$"
+        },
+        "title_font": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "body_font": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "logo": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "required": [
+            "src",
+            "left",
+            "top",
+            "width",
+            "height"
+          ],
+          "properties": {
+            "src": {
+              "type": "string",
+              "pattern": "^images/[^/\\\\]+$"
+            },
+            "left": {
+              "type": "number"
+            },
+            "top": {
+              "type": "number"
+            },
+            "width": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "height": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            }
+          },
+          "additionalProperties": false
         },
         "colors": {
           "type": "object",
@@ -418,8 +496,23 @@
             "enum": [
               "marker",
               "suggested",
-              "scaled"
+              "scaled",
+              "edited"
             ]
+          },
+          "time_override": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "exclusiveMinimum": 0
+          },
+          "background": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^#[0-9A-F]{6}$"
           },
           "section": {
             "type": [
@@ -438,6 +531,7 @@
           "enum": [
             "journey",
             "acme-template",
+            "match",
             "acme-cover",
             "acme-agenda",
             "acme-content",

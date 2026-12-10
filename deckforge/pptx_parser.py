@@ -5,6 +5,9 @@ Extracts, per presentation:
 * **theme** colours (``dk1``/``lt1``/``dk2``/``lt2``/``accent1-6``/``hlink``/``folHlink``)
   and fonts (major = headings, minor = body; latin / east-asian / complex-script),
   one :class:`Theme` per slide master;
+* the **template** of each master: resolved background colour (through the colour map,
+  scheme colours and brightness modifiers), title/body text colours, sizes and fonts,
+  whether it is a dark template, and a logo placed on the master;
 * **sections** (PowerPoint 2010+ slide sections) and the section of every slide;
 * per slide: **title**, **text** (paragraphs with outline level), **tables** (cell
   grids incl. merge information), **images** (format, pixel size, hash, alt text,
@@ -21,6 +24,7 @@ Shapes nested in groups are included (in document order). Example::
 
 from __future__ import annotations
 
+import colorsys
 import hashlib
 import json
 import logging
@@ -146,6 +150,34 @@ class Image:
 
 
 @dataclass
+class TemplateLogo:
+    """A picture placed on the slide master (typically the company logo)."""
+
+    image: "Image"
+    left: float  # position and size as fractions of the slide
+    top: float
+    width: float
+    height: float
+
+
+@dataclass
+class Template:
+    """How a slide master looks: background, text styles and logo (colours as ``#RRGGBB``)."""
+
+    background: str | None
+    background_kind: str  # solid | gradient | image | pattern | none
+    title_color: str | None
+    body_color: str | None
+    title_font: str | None
+    body_font: str | None
+    title_size_pt: float | None
+    body_size_pt: float | None
+    color_map: dict[str, str]
+    dark: bool
+    logo: TemplateLogo | None = None
+
+
+@dataclass
 class Slide:
     index: int  # 1-based position in the deck
     slide_id: int
@@ -154,6 +186,7 @@ class Slide:
     hidden: bool
     title: str | None
     section: str | None = None
+    background: str | None = None  # slide-level background override, if any
     texts: list[TextBlock] = field(default_factory=list)
     tables: list[Table] = field(default_factory=list)
     images: list[Image] = field(default_factory=list)
@@ -183,6 +216,12 @@ class ParsedPresentation:
     themes: list[Theme]
     slides: list[Slide]
     sections: list[Section] = field(default_factory=list)
+    templates: list[Template] = field(default_factory=list)
+
+    @property
+    def template(self) -> Template | None:
+        """Template of the first slide master."""
+        return self.templates[0] if self.templates else None
 
     @property
     def theme(self) -> Theme | None:
@@ -192,6 +231,7 @@ class ParsedPresentation:
     def to_dict(self) -> dict[str, Any]:
         data = asdict(self)
         data["theme"] = data["themes"][0] if data["themes"] else None
+        data["template"] = data["templates"][0] if data["templates"] else None
         for slide, raw in zip(self.slides, data["slides"]):
             for block, raw_block in zip(slide.texts, raw["texts"]):
                 raw_block["text"] = block.text
@@ -262,6 +302,141 @@ def _master_theme(master: Any) -> Theme | None:
     except KeyError:
         return None
     return parse_theme_xml(part.blob)
+
+
+# --- template (master background, text styles, logo) ----------------------------------
+
+_SCHEME_ALIASES = {"bg1": "lt1", "tx1": "dk1", "bg2": "lt2", "tx2": "dk2"}
+
+
+def _apply_modifiers(hex_color: str, el: etree._Element) -> str:
+    """Apply DrawingML lumMod/lumOff/tint/shade (1/100000 units) to a colour."""
+    r, g, b = (int(hex_color[i : i + 2], 16) / 255 for i in (1, 3, 5))
+    h, l, s = colorsys.rgb_to_hls(r, g, b)
+    for mod in el:
+        name, val = etree.QName(mod).localname, mod.get("val")
+        if val is None:
+            continue
+        v = int(val) / 100000
+        if name == "lumMod":
+            l *= v
+        elif name == "lumOff":
+            l += v
+        elif name == "tint":  # towards white
+            l = l + (1 - l) * (1 - v)
+        elif name == "shade":  # towards black
+            l *= v
+    r, g, b = colorsys.hls_to_rgb(h, max(0.0, min(1.0, l)), s)
+    return "#" + "".join(f"{round(c * 255):02X}" for c in (r, g, b))
+
+
+def _resolve_color(container: etree._Element | None, colors: dict[str, str], clr_map: dict[str, str]) -> str | None:
+    """Resolve the first colour child of ``container`` (srgb/scheme/sys/scrgb) to #RRGGBB."""
+    if container is None:
+        return None
+    for el in container:
+        tag = etree.QName(el).localname
+        base: str | None = None
+        if tag == "srgbClr":
+            base = "#" + el.get("val", "").upper()
+        elif tag == "sysClr" and el.get("lastClr"):
+            base = "#" + el.get("lastClr").upper()
+        elif tag == "scrgbClr":
+            rgb = [round(int(el.get(k, "0")) / 100000 * 255) for k in ("r", "g", "b")]
+            base = "#" + "".join(f"{max(0, min(255, v)):02X}" for v in rgb)
+        elif tag == "schemeClr":
+            key = el.get("val", "")
+            key = clr_map.get(key, _SCHEME_ALIASES.get(key, key))
+            base = colors.get(key)
+        if base and len(base) == 7:
+            return _apply_modifiers(base, el)
+    return None
+
+
+def _luminance(hex_color: str) -> float:
+    def channel(c: float) -> float:
+        return c / 12.92 if c <= 0.03928 else ((c + 0.055) / 1.055) ** 2.4
+
+    r, g, b = (int(hex_color[i : i + 2], 16) / 255 for i in (1, 3, 5))
+    return 0.2126 * channel(r) + 0.7152 * channel(g) + 0.0722 * channel(b)
+
+
+def _background(element: etree._Element, colors: dict[str, str], clr_map: dict[str, str]) -> tuple[str | None, str]:
+    """Background of a master/layout/slide ``<p:cSld>`` owner: (colour, kind)."""
+    bg = element.find("p:cSld/p:bg", _NS)
+    if bg is None:
+        return None, "none"
+    ref = bg.find("p:bgRef", _NS)
+    if ref is not None:
+        return _resolve_color(ref, colors, clr_map), "solid"
+    pr = bg.find("p:bgPr", _NS)
+    if pr is None:
+        return None, "none"
+    solid = pr.find("a:solidFill", _NS)
+    if solid is not None:
+        return _resolve_color(solid, colors, clr_map), "solid"
+    grad = pr.find("a:gradFill/a:gsLst", _NS)
+    if grad is not None:
+        stops = sorted(grad.findall("a:gs", _NS), key=lambda gs: int(gs.get("pos", "0")))
+        return (_resolve_color(stops[0], colors, clr_map) if stops else None), "gradient"
+    if pr.find("a:blipFill", _NS) is not None:
+        return None, "image"
+    if pr.find("a:pattFill", _NS) is not None:
+        return _resolve_color(pr.find("a:pattFill/a:bgClr", _NS), colors, clr_map), "pattern"
+    return None, "none"
+
+
+def _text_style(master_el: etree._Element, kind: str, colors, clr_map, theme: Theme | None):
+    lvl = master_el.find(f"p:txStyles/p:{kind}/a:lvl1pPr/a:defRPr", _NS)
+    if lvl is None:
+        return None, None, None
+    color = _resolve_color(lvl.find("a:solidFill", _NS), colors, clr_map)
+    size = int(lvl.get("sz")) / 100 if lvl.get("sz") else None
+    latin = lvl.find("a:latin", _NS)
+    face = latin.get("typeface") if latin is not None else None
+    if face in ("+mj-lt", "+mn-lt") and theme is not None:
+        face = (theme.major_font if face == "+mj-lt" else theme.minor_font).latin
+    return color, size, face or None
+
+
+def _master_template(master: Any, theme: Theme | None, slide_w: int, slide_h: int, image_dir: Path | None) -> Template:
+    el = master._element
+    colors = theme.colors if theme else {}
+    map_el = el.find("p:clrMap", _NS)
+    clr_map = dict(map_el.attrib) if map_el is not None else {}
+    background, kind = _background(el, colors, clr_map)
+    if background is None and kind in ("none", "image"):
+        background = colors.get(clr_map.get("bg1", "lt1"))
+    title_color, title_size, title_font = _text_style(el, "titleStyle", colors, clr_map, theme)
+    body_color, body_size, body_font = _text_style(el, "bodyStyle", colors, clr_map, theme)
+    logo = None
+    for shape in master.shapes:
+        if not isinstance(shape, Picture) or not slide_w or not slide_h:
+            continue
+        w, h = (shape.width or 0) / slide_w, (shape.height or 0) / slide_h
+        if 0 < w <= 0.35 and 0 < h <= 0.25:  # small picture on the master: a logo, not a backdrop
+            image = _image(shape, 0, 1, None)
+            if image is None:
+                continue
+            if image_dir is not None:
+                target = image_dir / f"template-logo.{image.ext}"
+                target.write_bytes(shape.image.blob)
+                image.saved_path = str(target)
+            logo = TemplateLogo(image, (shape.left or 0) / slide_w, (shape.top or 0) / slide_h, w, h)
+            break
+    return Template(
+        background=background,
+        background_kind=kind,
+        title_color=title_color,
+        body_color=body_color,
+        title_font=title_font,
+        body_font=body_font,
+        title_size_pt=title_size,
+        body_size_pt=body_size,
+        color_map=clr_map,
+        dark=bool(background) and _luminance(background) < 0.3,
+        logo=logo,
+    )
 
 
 # --- shapes ----------------------------------------------------------------------------
@@ -435,7 +610,10 @@ def parse_pptx(
         out_dir.mkdir(parents=True, exist_ok=True)
 
     masters = list(prs.slide_masters)
-    themes = [t for t in (_master_theme(m) for m in masters) if t is not None]
+    master_themes = [_master_theme(m) for m in masters]
+    themes = [t for t in master_themes if t is not None]
+    slide_w, slide_h = int(prs.slide_width or 0), int(prs.slide_height or 0)
+    templates = [_master_template(m, t, slide_w, slide_h, out_dir) for m, t in zip(masters, master_themes)]
     master_ids = {id(m.part): i for i, m in enumerate(masters)}
 
     slides: list[Slide] = []
@@ -453,6 +631,10 @@ def parse_pptx(
             else None,
             notes=_notes(sld),
         )
+        master_i = slide.master_index
+        m_theme = master_themes[master_i] if master_i < len(master_themes) else None
+        if m_theme is not None:
+            slide.background = _background(sld._element, m_theme.colors, templates[master_i].color_map)[0]
         image_counter = 0
         for shape in _iter_shapes(sld.shapes):
             if shape.has_table:
@@ -489,4 +671,5 @@ def parse_pptx(
         themes=themes,
         slides=slides,
         sections=sections,
+        templates=templates,
     )

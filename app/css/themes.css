@@ -47,6 +47,7 @@
   --warn: #f59e0b;
   --ok: #10b981;
   --on-accent: #ffffff;
+  --title-ink: var(--ink); /* reset per theme element so nested looks never inherit it */
   --glass-blur: 0px;
   --shadow-card: none;
   --track-display: -0.02em;
@@ -264,25 +265,31 @@
   --track-display: -0.036em;
 }
 
-/* Original PPTX template: JS sets --pp-* from the extracted colour scheme and fonts. */
+/* Original PPTX template: theme.css (or core.js) sets --pp-* from the imported file —
+   colour scheme, resolved master background (--pp-bg), text/title colours and fonts.
+   Surfaces and ink shades are mixed from the background and text colours, so dark
+   templates stay dark. */
 [data-theme="pptx"] {
   color-scheme: light;
   --font-display: var(--pp-major, "Calibri"), -apple-system, "Segoe UI", Roboto, sans-serif;
   --font-sans: var(--pp-minor, "Calibri"), -apple-system, "Segoe UI", Roboto, sans-serif;
-  --bg: var(--pp-lt1, #ffffff); --bg-2: var(--pp-lt2, #eeece1);
-  --surface: var(--pp-lt1, #ffffff);
-  --surface-2: color-mix(in srgb, var(--pp-lt2, #eeece1) 45%, var(--pp-lt1, #ffffff));
-  --border: color-mix(in srgb, var(--pp-dk1, #000000) 13%, transparent);
-  --border-2: color-mix(in srgb, var(--pp-dk1, #000000) 24%, transparent);
-  --ink: var(--pp-dk1, #000000);
-  --ink-2: color-mix(in srgb, var(--pp-dk2, #1f497d) 70%, var(--pp-dk1, #000000));
-  --ink-3: color-mix(in srgb, var(--pp-dk1, #000000) 55%, var(--pp-lt1, #ffffff));
+  --bg: var(--pp-bg, var(--pp-lt1, #ffffff));
+  --bg-2: color-mix(in srgb, var(--pp-text, var(--pp-dk1, #000000)) 6%, var(--pp-bg, var(--pp-lt1, #ffffff)));
+  --surface: color-mix(in srgb, var(--pp-text, var(--pp-dk1, #000000)) 3%, var(--pp-bg, var(--pp-lt1, #ffffff)));
+  --surface-2: color-mix(in srgb, var(--pp-text, var(--pp-dk1, #000000)) 7%, var(--pp-bg, var(--pp-lt1, #ffffff)));
+  --border: color-mix(in srgb, var(--pp-text, var(--pp-dk1, #000000)) 14%, transparent);
+  --border-2: color-mix(in srgb, var(--pp-text, var(--pp-dk1, #000000)) 26%, transparent);
+  --ink: var(--pp-text, var(--pp-dk1, #000000));
+  --ink-2: color-mix(in srgb, var(--pp-text, var(--pp-dk1, #000000)) 78%, var(--pp-bg, var(--pp-lt1, #ffffff)));
+  --ink-3: color-mix(in srgb, var(--pp-text, var(--pp-dk1, #000000)) 55%, var(--pp-bg, var(--pp-lt1, #ffffff)));
+  --title-ink: var(--pp-title, var(--pp-text, var(--pp-dk1, #000000)));
   --accent: var(--pp-accent1, #4f81bd); --accent-2: var(--pp-accent2, #c0504d); --accent-3: var(--pp-accent3, #9bbb59);
-  --accent-ink: color-mix(in srgb, var(--pp-accent1, #4f81bd) 82%, var(--pp-dk1, #000000));
-  --accent-soft: color-mix(in srgb, var(--pp-accent1, #4f81bd) 12%, transparent);
+  --accent-ink: color-mix(in srgb, var(--pp-accent1, #4f81bd) 80%, var(--pp-text, var(--pp-dk1, #000000)));
+  --accent-soft: color-mix(in srgb, var(--pp-accent1, #4f81bd) 14%, transparent);
   --glow-1: transparent; --glow-2: transparent; --glow-3: transparent;
-  --glass: color-mix(in srgb, var(--pp-lt1, #ffffff) 94%, transparent); --dot-color: transparent;
+  --glass: color-mix(in srgb, var(--pp-bg, var(--pp-lt1, #ffffff)) 92%, transparent); --dot-color: transparent;
   --card-r: 6px; --pill-r: 4px; --glass-blur: 0px;
   --shadow-card: 0 1px 3px rgba(0, 0, 0, 0.12);
   --track-display: -0.01em;
 }
+[data-theme="pptx"][data-dark="true"] { color-scheme: dark; --shadow-card: 0 2px 8px rgba(0, 0, 0, 0.4); }

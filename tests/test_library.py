@@ -126,3 +126,17 @@ def test_fixed_ids(lib, sample_pptx):
     assert lib.add(sample_pptx, deck_id="my-talk")["id"] == "my-talk-2"
     with pytest.raises(LibraryError):
         lib.add(sample_pptx, deck_id="Bad Id")
+
+
+def test_set_times(lib, sample_pptx):
+    item = lib.add(sample_pptx, "times.pptx")
+    data = lib.set_times(item["id"], {"1": 5})
+    assert data["slides"][1]["time_min"] == 5 and data["slides"][1]["time_source"] == "edited"
+    assert data["duration_min"] == round(sum(s["time_min"] for s in data["slides"]), 2)
+    assert data["sections"][0]["budget_min"] == round(data["slides"][0]["time_min"] + 5, 2)
+    assert lib.get(item["id"])["slides"][1]["time_override"] == 5
+    cleared = lib.set_times(item["id"], {1: None})
+    assert cleared["slides"][1]["time_source"] != "edited"
+    for bad in ({"9": 1}, {"x": 1}, {"1": 0}, {"1": 500}, {"1": "soon"}):
+        with pytest.raises(LibraryError):
+            lib.set_times(item["id"], bad)

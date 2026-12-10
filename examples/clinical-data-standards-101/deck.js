@@ -23,7 +23,14 @@
    "folHlink": "#800080"
   },
   "major_font": "Source Sans Pro",
-  "minor_font": "Source Sans Pro"
+  "minor_font": "Source Sans Pro",
+  "background": "#FFFFFF",
+  "dark": false,
+  "title_color": "#000000",
+  "body_color": "#000000",
+  "title_font": "Source Sans Pro",
+  "body_font": "Source Sans Pro",
+  "logo": null
  },
  "source": {
   "filename": "clinical-data-standards-101.pptx",
@@ -83,6 +90,7 @@
    "source_notes": "Ask who has worked with SDTM before — adapt depth accordingly.",
    "original_notes": "Ask who has worked with SDTM before — adapt depth accordingly.",
    "time_marker": 1.0,
+   "background": null,
    "look": "neue-bridge",
    "notes_auto": false,
    "time_suggested": 1.0,
@@ -118,6 +126,7 @@
    "source_notes": "Anchor on traceability — it is what reviewers check first.",
    "original_notes": "Anchor on traceability — it is what reviewers check first.",
    "time_marker": 3.0,
+   "background": null,
    "look": "neue-bridge",
    "notes_auto": false,
    "time_suggested": 1.75,
@@ -153,6 +162,7 @@
    "source_notes": "Walk left to right; we will zoom into SDTM and ADaM.",
    "original_notes": "Walk left to right; we will zoom into SDTM and ADaM.",
    "time_marker": 2.0,
+   "background": null,
    "look": "neue-bridge",
    "notes_auto": false,
    "time_suggested": 1.5,
@@ -175,6 +185,7 @@
    "source_notes": "Section 2: the tabulation layer.",
    "original_notes": "Section 2: the tabulation layer.",
    "time_marker": 0.5,
+   "background": null,
    "look": "neue-bridge",
    "notes_auto": false,
    "time_suggested": 0.75,
@@ -305,6 +316,7 @@
    "source_notes": "Emphasise the 'one record per' column — it drives every merge.",
    "original_notes": "Emphasise the 'one record per' column — it drives every merge.",
    "time_marker": 3.0,
+   "background": null,
    "look": "neue-bridge",
    "notes_auto": false,
    "time_suggested": 2.25,
@@ -327,6 +339,7 @@
    "source_notes": "Section 3: analysis-ready data.",
    "original_notes": "Section 3: analysis-ready data.",
    "time_marker": 0.5,
+   "background": null,
    "look": "neue-bridge",
    "notes_auto": false,
    "time_suggested": 0.75,
@@ -370,6 +383,7 @@
    "source_notes": "Show a real ADSL if time allows.",
    "original_notes": "Show a real ADSL if time allows.",
    "time_marker": 3.0,
+   "background": null,
    "look": "neue-bridge",
    "notes_auto": false,
    "time_suggested": 2.0,
@@ -392,6 +406,7 @@
    "source_notes": "Answer: ADAE with ADSL flags — take two guesses from the room first.",
    "original_notes": "Answer: ADAE with ADSL flags — take two guesses from the room first.",
    "time_marker": 2.0,
+   "background": null,
    "look": "neue-bridge",
    "notes_auto": false,
    "time_suggested": 1.0,
@@ -427,6 +442,7 @@
    "source_notes": "Point to the internal wiki for next steps.",
    "original_notes": "Point to the internal wiki for next steps.",
    "time_marker": 1.0,
+   "background": null,
    "look": "neue-bridge",
    "notes_auto": false,
    "time_suggested": 1.75,
@@ -443,7 +459,7 @@
  "duration_min": 16.0,
  "library": {
   "source_filename": "clinical-data-standards-101.pptx",
-  "added_at": "2026-12-04T19:05:43+00:00",
+  "added_at": "2026-12-04T22:44:49+00:00",
   "last_opened_at": null
  }
 });

@@ -23,7 +23,14 @@
    "folHlink": "#800080"
   },
   "major_font": "Calibri",
-  "minor_font": "Calibri"
+  "minor_font": "Calibri",
+  "background": "#FFFFFF",
+  "dark": false,
+  "title_color": "#000000",
+  "body_color": "#000000",
+  "title_font": "Calibri",
+  "body_font": "Calibri",
+  "logo": null
  },
  "source": {
   "filename": "survival-analysis-workshop.pptx",
@@ -74,6 +81,7 @@
    "source_notes": "Check everyone has the notebook open.",
    "original_notes": "Check everyone has the notebook open.",
    "time_marker": 2.0,
+   "background": null,
    "look": "neue-emerald",
    "notes_auto": false,
    "time_suggested": 1.0,
@@ -102,13 +110,14 @@
    "captions": [],
    "tables": [],
    "images": [],
-   "notes": "• Key ideas — 3 points to make:\n  – Time-to-event — Not just whether, but when\n  – Censoring — Incomplete follow-up is information\n  – Hazard — The instantaneous risk at time t\n• Next: “Reading a Kaplan–Meier curve” — Steps are events.",
+   "notes": "• Key ideas — 3 points to cover:\n  – Time-to-event — Not just whether, but when\n  – Censoring — Incomplete follow-up is information\n  – Hazard — The instantaneous risk at time t\n• Tip: Repeat the one thing you want them to remember.\n• Up next: “Reading a Kaplan–Meier curve” — Steps are events.",
    "time_min": 1.75,
    "section": "Concepts",
    "layout": "bullets",
    "source_notes": "",
    "original_notes": "",
    "time_marker": null,
+   "background": null,
    "look": "neue-emerald",
    "notes_auto": true,
    "time_suggested": 1.75,
@@ -152,6 +161,7 @@
    "source_notes": "Ask: where is the median for each arm? Give them 30 seconds.",
    "original_notes": "Ask: where is the median for each arm? Give them 30 seconds.",
    "time_marker": 4.0,
+   "background": null,
    "look": "neue-emerald",
    "notes_auto": false,
    "time_suggested": 2.0,
@@ -263,13 +273,14 @@
     }
    ],
    "images": [],
-   "notes": "• Walk the table: HR, 95% CI and p by Term (3 rows).\n  – Treatment — HR 0.62, 95% CI 0.48–0.80, p <0.001\n  – Age (10y) — HR 1.18, 95% CI 1.05–1.33, p 0.006\n  – ECOG 1 vs 0 — HR 1.41, 95% CI 1.09–1.82, p 0.009\n• Source: Illustrative model on simulated data.\n• Link back to “Reading a Kaplan–Meier curve” — Steps are events.\n• Next: “Checking assumptions” — Proportional hazards — Schoenfeld residuals.",
+   "notes": "• Talk through the table: HR, 95% CI and p by Term (3 rows).\n  – Treatment — HR 0.62, 95% CI 0.48–0.80, p <0.001\n  – Age (10y) — HR 1.18, 95% CI 1.05–1.33, p 0.006\n  – ECOG 1 vs 0 — HR 1.41, 95% CI 1.09–1.82, p 0.009\n• Source: Illustrative model on simulated data.\n• Picks up from “Reading a Kaplan–Meier curve” — Steps are events (same thread: the evidence).\n• Tip: Say where the numbers come from and how reliable they are.\n• Then: “Checking assumptions” — Proportional hazards — Schoenfeld residuals.",
    "time_min": 2.25,
    "section": "Modelling",
    "layout": "table",
    "source_notes": "",
    "original_notes": "",
    "time_marker": null,
+   "background": null,
    "look": "neue-emerald",
    "notes_auto": true,
    "time_suggested": 2.25,
@@ -305,6 +316,7 @@
    "source_notes": "",
    "original_notes": "",
    "time_marker": null,
+   "background": null,
    "look": "neue-emerald",
    "notes_auto": true,
    "time_suggested": 1.75,
@@ -327,6 +339,7 @@
    "source_notes": "Walk around the room.",
    "original_notes": "Walk around the room.",
    "time_marker": 15.0,
+   "background": null,
    "look": "neue-emerald",
    "notes_auto": false,
    "time_suggested": 1.0,
@@ -343,7 +356,7 @@
  "duration_min": 26.75,
  "library": {
   "source_filename": "survival-analysis-workshop.pptx",
-  "added_at": "2026-12-04T19:05:44+00:00",
+  "added_at": "2026-12-04T22:44:51+00:00",
   "last_opened_at": null
  }
 });

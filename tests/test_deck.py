@@ -24,11 +24,12 @@ def test_repo_root_and_master_menu():
     assert repo_root() == REPO_ROOT
     assert index_path() == REPO_ROOT / "index.html"
     menu = index_path().read_text(encoding="utf-8")
-    assert 'src="app/js/menu.js"' in menu and 'id="fileInput"' in menu
+    assert 'src="app/js/home.js"' in menu and 'href="app/import.html?tour=1"' in menu
     assert missing_references(index_path()) == []
 
 
-@pytest.mark.parametrize("page", ["app/player.html", "app/presenter.html", "demo/index.html", "demo/neue-dark.html"])
+@pytest.mark.parametrize("page", ["app/player.html", "app/presenter.html", "app/import.html", "app/notes.html",
+                                  "app/present.html", "demo/index.html", "demo/neue-dark.html"])
 def test_app_pages_reference_existing_files(page):
     assert missing_references(REPO_ROOT / page) == []
 
@@ -108,8 +109,7 @@ def test_brand_images_and_films():
             assert im.mode == "RGBA" and im.height == 160
     video = deck_path("assets", "video")
     for stem in ("quantskill-launch", "quantskill-teaser"):
-        assert (video / f"{stem}.mp4").stat().st_size > 10_000_000
-        assert (video / f"{stem}.webm").stat().st_size > 1_000_000  # VP9 fallback for browsers without H.264
+        assert (video / f"{stem}.webm").stat().st_size > 1_000_000  # VP9 primary video
         assert (video / f"{stem}-poster.png").is_file()
     vtt = (video / "quantskill-launch.vtt").read_text(encoding="utf-8")
     assert vtt.startswith("WEBVTT") and vtt.count("-->") == 10

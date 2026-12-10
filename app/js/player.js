@@ -18,7 +18,7 @@
     ["→ / Space / PgDn", "Next slide"], ["← / PgUp", "Previous slide"], ["Home / End", "First / last slide"],
     ["1…9 + Enter", "Jump to slide"], ["T", "Start / pause timer (double-click resets)"], ["N", "Speaker notes"],
     ["G / O", "Overview grid"], ["P", "Presenter console (dual screen)"], ["V", "Next visual language"],
-    ["E", "Edit speaker notes"], ["B", "Black screen"], ["F", "Fullscreen"], ["?", "This help"], ["Esc", "Close panels"], ["Click image", "Zoom"]
+    ["E", "Edit speaker notes"], ["M", "Slide animations on/off"], ["B", "Black screen"], ["F", "Fullscreen"], ["?", "This help"], ["Esc", "Close panels"], ["Click image", "Zoom"]
   ];
 
   // ---------------------------------------------------------------- skeleton
@@ -95,6 +95,7 @@
   let toastHandle = null;
   let channel = null;
   let tourEl = null;
+  let shownIndex = 0;
 
   const toast = (text) => {
     const t = $("dfToast");
@@ -144,8 +145,8 @@
     const slide = deck.slides[current];
     DF.applyTheme(html, DF.lookFor(deck, slide, override), deck); // the page follows the slide's look
     const el = DF.renderSlide(deck, slide, { look: override });
-    if (animate) el.classList.add("df-slide-enter");
-    DF.mount(stage, el, deck);
+    DF.show(stage, el, deck, { animate, direction: current < shownIndex ? -1 : 1 });
+    shownIndex = current;
 
     const sIdx = DF.sectionIndexOf(deck, current);
     const section = deck.sections[sIdx];
@@ -167,6 +168,7 @@
     current = next;
     render(changed);
     history.replaceState(null, "", `#${current + 1}`);
+    if (!isAudience) localStorage.setItem(`df-player:${deck.__path}`, String(current)); // autosave position
     if (isAudience && broadcast && channel) channel.send({ type: "goto", index: current });
   }
   const next = () => goTo(current + 1);
@@ -387,6 +389,7 @@
           case "t": case "T": toggleTimer(); break;
           case "n": case "N": toggle("dfNotes"); break;
           case "e": case "E": e.preventDefault(); editNotes(); break;
+          case "m": case "M": DF.setMotion(!DF.motion()); toast(`Slide animations ${DF.motion() ? "on" : "off"}`); break;
           case "g": case "G": case "o": case "O": toggle("dfOverview"); break;
           case "p": case "P": openPresenter(); break;
           case "v": case "V": cycleTheme(); break;
@@ -425,7 +428,10 @@
   // ---------------------------------------------------------------- boot
   const path = params.get("deck") || (cfg.examples && cfg.examples[0]);
   const startHash = parseInt((location.hash || "").slice(1), 10);
-  const start = Number.isFinite(startHash) && startHash >= 1 ? startHash - 1 : 0;
+  // Without a #slide in the URL, resume where this presentation was left (autosaved).
+  const resumed = path && !isAudience ? parseInt(localStorage.getItem(`df-player:${path}`) || "", 10) : NaN;
+  const start = Number.isFinite(startHash) && startHash >= 1 ? startHash - 1 : Number.isFinite(resumed) ? resumed : 0;
+  if (!(startHash >= 1) && resumed > 0) setTimeout(() => toast(`Resumed at slide ${resumed + 1} — Home goes back to the start`), 600);
   if (cfg.demo) $("dfBrand").href = `${cfg.root}demo/index.html`;
   if (!path) {
     stage.innerHTML = `<div class="df-error"><h2>No presentation selected</h2><p>Open one from the <a href="${cfg.root}index.html">homepage</a>.</p></div>`;

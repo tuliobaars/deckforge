@@ -459,7 +459,9 @@ def build_onboarding(path: Path, work: Path) -> Path:
     w = DeckWriter("Welcome to Acme — Week One", author=AUTHOR, subject="Onboarding", aspect="4:3",
                    theme_name="Acme Onboarding", theme_colors={"accent1": "6C1D45", "accent2": "FF671F",
                                                                "accent3": "0E8F83", "dk2": "101820", "lt2": "F7F6F4"},
-                   major_font="Georgia", minor_font="Verdana")
+                   major_font="Georgia", minor_font="Verdana",
+                   # the company logo sits on the slide master, top right (extracted on import)
+                   master_logo=deck_path("assets", "brand", "Acme-logo-color.png"), master_logo_box=(0.72, 0.04, 0.24, 0.06))
     w.section("Welcome")
     w.title_slide("Welcome to Acme", "Your first week · Data & Analytics")
     w.bullets("Agenda", ["Monday: Accounts, laptop and buddy", "Tuesday: Data standards crash course",

@@ -14,8 +14,12 @@ Keep ``LOOKS`` in sync with ``app/js/core.js`` (a test checks this).
 
 from __future__ import annotations
 
+import colorsys
+import json
 import math
 import re
+from functools import lru_cache
+from pathlib import Path
 from typing import Any, Iterable, Sequence
 
 LOOKS: list[dict[str, Any]] = [
@@ -39,6 +43,7 @@ LOOKS: list[dict[str, Any]] = [
     {"id": "qa-playground", "label": "Q&A Playground", "slide": 18, "source": "Questions & Live Playground"},
 ]
 LOOK_IDS = [look["id"] for look in LOOKS]
+DEFAULT_THEME = "neue-light"
 
 # Every look a slide can carry (the 18 sample-deck looks + the file's own template).
 THEMES: dict[str, str] = {look["id"]: look["label"] for look in LOOKS}
@@ -47,10 +52,69 @@ THEMES["pptx"] = "Original PPTX template"
 MODES: dict[str, str] = {
     "journey": "Journey — morph through all 18 looks",
     "acme-template": "Acme template (sample slides 1–3)",
+    "match": "Match my template — closest of the 18 looks",
 }
+
+# Core colours of each look (kept identical to app/css/themes.css; a test checks this):
+# background, ink, accent, accent-2, accent-3.
+LOOK_PALETTES: dict[str, tuple[str, str, str, str, str]] = {
+    "acme-cover": ("#2b3036", "#ffffff", "#ff671f", "#eb3300", "#ff9e1b"),
+    "acme-agenda": ("#ffffff", "#101820", "#ff671f", "#6c1d45", "#0e8f83"),
+    "acme-content": ("#ffffff", "#101820", "#ff671f", "#eb3300", "#ff9e1b"),
+    "lumen-paper": ("#f8f7f3", "#1c1b18", "#0a62c9", "#7c3aed", "#e85d26"),
+    "lumen-day": ("#fbfbfd", "#1d1d1f", "#0071e3", "#7c3aed", "#0e8f83"),
+    "neue-bridge": ("#f3f6f6", "#0f1720", "#0e8f83", "#3a62c9", "#7650b6"),
+    "neue-light": ("#f3f5f6", "#0f1720", "#0e8f83", "#3a62c9", "#b4572c"),
+    "neue-dark": ("#0c1116", "#edf2f6", "#22b8a8", "#60a5fa", "#f59e0b"),
+    "neue-emerald": ("#091214", "#eef7f6", "#10b981", "#0ea5e9", "#a78bfa"),
+    "lumen-quant": ("#080915", "#f4f5fc", "#6366f1", "#a855f7", "#ec4899"),
+    "lab-divider": ("#111827", "#f3f8f7", "#1db954", "#06b6d4", "#8b5cf6"),
+    "lab-twilight": ("#111827", "#f3f8f7", "#1db954", "#06b6d4", "#8b5cf6"),
+    "lumen-polyglot": ("#f6e7dc", "#271520", "#ea580c", "#db2777", "#7c3aed"),
+    "acontecer-dusk": ("#201835", "#f6f1ff", "#ffb224", "#ff4d79", "#bf5af2"),
+    "stage-amber": ("#0b0d14", "#eef0f6", "#f5a524", "#ff375f", "#38bdf8"),
+    "golden-hour": ("#f6e8cf", "#2b1e0f", "#f59e0b", "#ff7a45", "#d97706"),
+    "finale": ("#07090f", "#f6f7fb", "#ff671f", "#7c3aed", "#10b981"),
+    "qa-playground": ("#07090f", "#f6f7fb", "#ff671f", "#7c3aed", "#10b981"),
+}
+
+
+def _hls(hex_color: str) -> tuple[float, float, float]:
+    r, g, b = (int(hex_color.lstrip("#")[i : i + 2], 16) / 255 for i in (0, 2, 4))
+    return colorsys.rgb_to_hls(r, g, b)
+
+
+def _hue_distance(a: str, b: str) -> float:
+    """0 (same hue) … 1 (opposite hues); greys count as far from any hue."""
+    ha, _, sa = _hls(a)
+    hb, _, sb = _hls(b)
+    if sa < 0.12 or sb < 0.12:
+        return 0.6
+    d = abs(ha - hb)
+    return min(d, 1 - d) * 2
+
+
+def match_look(source_theme: dict[str, Any] | None) -> str:
+    """The sample-deck look closest to an imported template (background lightness first,
+    then the accent hues). Falls back to the default look without a theme."""
+    if not source_theme or not source_theme.get("colors"):
+        return DEFAULT_THEME
+    colors = source_theme["colors"]
+    bg = source_theme.get("background") or colors.get("lt1") or "#ffffff"
+    accents = [colors.get(k) for k in ("accent1", "accent2") if colors.get(k)]
+    best, best_score = DEFAULT_THEME, float("inf")
+    for look in LOOK_IDS:  # sample-deck order breaks ties deterministically
+        p_bg, _, p_acc, p_acc2, p_acc3 = LOOK_PALETTES[look]
+        score = 3.0 * abs(_hls(bg)[1] - _hls(p_bg)[1])
+        if accents:
+            score += min(_hue_distance(accents[0], c) for c in (p_acc, p_acc2))
+        if len(accents) > 1:
+            score += 0.5 * min(_hue_distance(accents[1], c) for c in (p_acc, p_acc2, p_acc3))
+        if score < best_score - 1e-9:
+            best, best_score = look, score
+    return best
 # Values accepted as a deck's style ("theme" setting).
 STYLES: dict[str, str] = {**MODES, **THEMES}
-DEFAULT_THEME = "neue-light"
 
 NOTES_MODES = {
     "missing": "Keep existing notes, write the missing ones",
@@ -61,11 +125,15 @@ NOTES_MODES = {
 _AGENDA_RE = re.compile(r"\b(agenda|contents|outline|overview|today)\b", re.IGNORECASE)
 
 
-def assign_looks(style: str, slides: Sequence[dict[str, Any]]) -> list[str]:
+def assign_looks(
+    style: str, slides: Sequence[dict[str, Any]], source_theme: dict[str, Any] | None = None
+) -> list[str]:
     """Return the look of every slide for a style (a look id or a recreate mode)."""
     n = len(slides)
     if style in THEMES:
         return [style] * n
+    if style == "match":
+        return [match_look(source_theme)] * n
     if style == "journey":
         if n <= 1:
             return LOOK_IDS[:n]
@@ -252,7 +320,7 @@ def _ref(slide: dict[str, Any] | None) -> str:
     return f"“{title}”" + (f" — {phrase}" if phrase and phrase != title else "")
 
 
-def _table_points(table: dict[str, Any]) -> list[str]:
+def _table_points(table: dict[str, Any], index: int = 0) -> list[str]:
     rows = table["rows"]
     if not rows:
         return []
@@ -261,7 +329,7 @@ def _table_points(table: dict[str, Any]) -> list[str]:
     lines = []
     if header:
         what = _join([h for h in header[1:] if h]) or "the values"
-        lines.append(f"{BULLET} Walk the table: {what} by {header[0] or 'row'} ({len(body)} rows).")
+        lines.append(f"{BULLET} {_phrase('table', index)} {what} by {header[0] or 'row'} ({len(body)} rows).")
     shown = body if len(body) <= 4 else body[:3]
     for row in shown:
         cells = _cells(row)
@@ -281,6 +349,136 @@ def _section_of(slide: dict[str, Any], sections: Sequence[dict[str, Any]]) -> tu
     return -1, None
 
 
+# --- thesaurus: concepts with words of similar meaning --------------------------------
+
+THESAURUS_FILE = Path(__file__).resolve().parent / "data" / "thesaurus.json"
+_WORD_RE = re.compile(r"[a-z0-9&+]+(?:[-'][a-z0-9]+)*")
+
+
+def stem(word: str) -> str:
+    """A light English stemmer: enough to match 'risks'/'risk', 'shipped'/'ship'."""
+    w = word.lower()
+    for suffix, repl in (("ations", "ate"), ("ation", "ate"), ("ies", "y"), ("ied", "y"), ("ings", ""), ("ing", ""),
+                         ("ed", ""), ("es", ""), ("s", ""), ("ly", "")):
+        if len(w) > len(suffix) + 2 and w.endswith(suffix) and not w.endswith("ss"):
+            w = w[: -len(suffix)] + repl
+            # shipped -> ship, planned -> plan (but keep "ll"/"ss"/"zz": called -> call)
+            if suffix in ("ed", "ing", "ings") and len(w) > 3 and w[-1] == w[-2] and w[-1] not in "aeiouylsz":
+                w = w[:-1]
+            return w
+    return w
+
+
+@lru_cache(maxsize=1)
+def thesaurus() -> dict[str, Any]:
+    """Load the concept thesaurus (deckforge/data/thesaurus.json) and index it by stem."""
+    data = json.loads(THESAURUS_FILE.read_text(encoding="utf-8"))
+    single: dict[str, set[str]] = {}
+    phrases: list[tuple[str, str]] = []
+    for concept, entry in data["concepts"].items():
+        for word in entry["words"]:
+            w = word.lower()
+            if " " in w:
+                phrases.append((w, concept))
+            else:
+                single.setdefault(stem(w), set()).add(concept)
+    return {**data, "_single": single, "_phrases": phrases}
+
+
+def concepts_in(text: str) -> dict[str, int]:
+    """Concept hit counts in a piece of text (stems + multi-word phrases)."""
+    th = thesaurus()
+    low = (text or "").lower()
+    hits: dict[str, int] = {}
+    for phrase, concept in th["_phrases"]:
+        if phrase in low:
+            hits[concept] = hits.get(concept, 0) + 1
+    for word in _WORD_RE.findall(low):
+        for concept in th["_single"].get(stem(word), ()):
+            hits[concept] = hits.get(concept, 0) + 1
+    return hits
+
+
+def slide_concepts(slide: dict[str, Any]) -> list[tuple[str, float]]:
+    """Concepts a slide is about, strongest first (title ×3, lede/subtitle ×2, rest ×1)."""
+    score: dict[str, float] = {}
+    parts = [(slide.get("title", ""), 3.0), (slide.get("lede", ""), 2.0), (slide.get("subtitle", ""), 2.0)]
+    parts += [(b["text"], 1.0) for b in slide.get("bullets", [])]
+    parts += [(c, 1.0) for c in slide.get("captions", [])]
+    for table in slide.get("tables", []):
+        if table.get("rows"):
+            parts.append((" ".join(c["text"] for c in table["rows"][0]), 1.0))
+    for text, weight in parts:
+        for concept, n in concepts_in(text).items():
+            score[concept] = score.get(concept, 0.0) + weight * min(n, 2)
+    return sorted(score.items(), key=lambda kv: (-kv[1], kv[0]))
+
+
+def _label(concept: str) -> str:
+    return thesaurus()["concepts"][concept]["label"]
+
+
+def _phrase(kind: str, index: int) -> str:
+    options = thesaurus()["phrases"][kind]
+    return options[index % len(options)]
+
+
+def _main_concepts(slide: dict[str, Any], minimum: float = 2.0) -> list[str]:
+    return [c for c, sc in slide_concepts(slide) if sc >= minimum]
+
+
+def _shared(a: dict[str, Any] | None, b: dict[str, Any] | None) -> list[str]:
+    if not a or not b:
+        return []
+    mine = _main_concepts(a)
+    theirs = {c for c, _ in slide_concepts(b)}
+    return [c for c in mine if c in theirs]
+
+
+_FIGURE_RE = re.compile(r"[−+\-]?\d[\d.,]*\s?(?:%|×|x\b|pp\b)|[−+\-]\d[\d.,]*")
+_ANY_NUMBER_RE = re.compile(r"\d[\d.,]*")
+
+
+def _figure(text: str) -> str | None:
+    """A compact figure with its context: 'Teams onboarded +23%', 'tickets per team down 31%'.
+
+    Only figures that carry a change count: signed numbers, ×-factors, or numbers in a
+    sentence with a growth/decline word (found through the thesaurus)."""
+    clean = _clean(text)
+    trend = concepts_in(clean)
+    has_trend = bool(trend.get("growth") or trend.get("decline"))
+    match = None
+    for m in _FIGURE_RE.finditer(clean):
+        if m.group(0).strip()[:1] in "+−-" or "×" in m.group(0) or has_trend:
+            match = m
+            break
+    if match is None and has_trend:
+        match = _ANY_NUMBER_RE.search(clean)
+    if match is None:
+        return None
+    label = _LABEL_RE.match(clean)
+    figure = match.group(0).strip()
+    if label and match.start() > label.end(1):
+        context = label.group(1)
+    else:
+        before = [w for w in clean[: match.start()].split() if w not in ("—", "–", "-")][-4:]
+        context = " ".join(before).rstrip(":—-– ")
+    after = [w.rstrip(".,;)") for w in clean[match.end() :].split()[:1]]
+    if after and after[0].isalpha() and (not any(c in figure for c in "%×") or concepts_in(after[0]).keys() & {"growth", "decline", "speed"}):
+        figure += " " + after[0]
+    return _clean(f"{context} {figure}") or None
+
+
+def _numbers_to_stress(slide: dict[str, Any]) -> list[str]:
+    """Compact figures worth stressing (percentages, ×-factors, numbers with a trend)."""
+    out: list[str] = []
+    for text in [slide.get("lede", "")] + [b["text"] for b in slide.get("bullets", [])]:
+        fig = _figure(text) if text else None
+        if fig and fig not in out:
+            out.append(fig)
+    return out[:3]
+
+
 def generate_notes(
     slide: dict[str, Any],
     *,
@@ -297,6 +495,8 @@ def generate_notes(
     layout = slide.get("layout")
     s_idx, section = _section_of(slide, sections)
     out: list[str] = []
+    index = int(slide.get("index", 0))
+    main = _main_concepts(slide)
 
     if layout == "title":
         out.append(f"{BULLET} Welcome everyone{f' and introduce yourself ({author})' if author else ''}.")
@@ -313,10 +513,15 @@ def generate_notes(
                        and slides[i].get("layout") not in ("section", "title")][:3]
             if covered:
                 out.append(f"{BULLET} Close “{prev_section['name']}” in one sentence: {_join(covered)}.")
-        upcoming = [slides[i]["title"] for i in (section["slides"] if section else [])
-                    if i > slide.get("index", 0) and i < len(slides) and slides[i].get("title")]
+        upcoming = [slides[i] for i in (section["slides"] if section else [])
+                    if i > index and i < len(slides) and slides[i].get("title")]
         if upcoming:
-            out.append(f"{BULLET} In this section: {_join(upcoming[:4])}.")
+            out.append(f"{BULLET} In this section: {_join([u['title'] for u in upcoming[:4]])}.")
+            themes = []
+            for u in upcoming:
+                themes += [c for c in _main_concepts(u) if c not in themes]
+            if themes:
+                out.append(f"{BULLET} Theme of this part: {_join([_label(c) for c in themes[:2]])}.")
     elif layout == "statement":
         quoted = title if title[:1] in "\"“'‘" else f"“{title}”"
         out.append(f"{BULLET} Pause on {quoted} and let it land.")
@@ -329,9 +534,10 @@ def generate_notes(
         points = [b for b in slide.get("bullets", []) if _clean(b["text"])]
         top = [b for b in points if b.get("level", 0) == 0]
         if lede:
-            out.append(f"{BULLET} Key message: {_sentence(lede)}")
+            out.append(f"{BULLET} {_phrase('key', index)} {_sentence(lede)}")
         elif top and title:
-            out.append(f"{BULLET} {title}: {_sentence(_point(top[0]['text']))}" if len(top) == 1 else f"{BULLET} {title} — {len(top)} points to make:")
+            out.append(f"{BULLET} {title}: {_sentence(_point(top[0]['text']))}" if len(top) == 1
+                       else f"{BULLET} {title} — {len(top)} {_phrase('points', index)}")
         elif title and not (slide.get("tables") or slide.get("images")):
             out.append(f"{BULLET} {_sentence(title)}")
         if len(top) > 1 or (lede and top):
@@ -339,23 +545,41 @@ def generate_notes(
                 prefix = SUB if b.get("level", 0) == 0 else "      ·"
                 out.append(f"{prefix} {_point(b['text'])}")
         for table in slide.get("tables", []):
-            out.extend(_table_points(table))
+            out.extend(_table_points(table, index))
+        stress = _numbers_to_stress(slide)
+        if stress:
+            out.append(f"{BULLET} Stress the numbers: {'; '.join(stress)}.")
         alts = [_clean(i["alt"]) for i in slide.get("images", []) if i.get("alt") and not _FILENAME_RE.search(i["alt"])]
         if alts:
-            out.append(f"{BULLET} Show the visual: {_join(alts[:3])}.")
+            out.append(f"{BULLET} {_phrase('visual', index)} {_join(alts[:3])}.")
         elif slide.get("images"):
-            out.append(f"{BULLET} Show the visual and say what the audience should notice.")
+            out.append(f"{BULLET} {_phrase('visual', index)} say what the audience should notice.")
         for caption in slide.get("captions", [])[:1]:
             label = "Source" if caption.lower().startswith(("source", "illustrative")) else "Note"
             text = caption.split(":", 1)[1] if caption.lower().startswith("source:") else caption
             out.append(f"{BULLET} {label}: {_sentence(text.strip())}")
         if prev_slide is not None and prev_slide.get("layout") not in ("title", "section"):
-            out.append(f"{BULLET} Link back to {_ref(prev_slide)}.")
+            shared = _shared(slide, prev_slide)
+            thread = f" (same thread: {_join([_label(c) for c in shared[:2]])})" if shared else ""
+            out.append(f"{BULLET} {_phrase('link', index)} {_ref(prev_slide)}{thread}.")
         elif prev_slide is not None and prev_slide.get("layout") == "section" and section:
             out.append(f"{BULLET} Opens “{section['name']}”.")
+        # A callback to an earlier (non-adjacent) slide about the same thing, found by meaning
+        # (the same primary concept, however it was worded); agenda slides mention everything.
+        if main and slides:
+            for earlier in reversed(slides[: max(0, index - 1)]):
+                if earlier.get("layout") in ("title", "section") or not earlier.get("title"):
+                    continue
+                theirs = _main_concepts(earlier)
+                if theirs and theirs[0] == main[0] and "agenda" not in theirs[:1]:
+                    out.append(f"{BULLET} Callback: slide {earlier['index'] + 1}, “{_clean(earlier['title'])}”, "
+                               f"was also about {_label(main[0])}.")
+                    break
 
+    if main and layout not in ("title", "section"):
+        out.append(f"{BULLET} Tip: {thesaurus()['concepts'][main[0]]['tip']}")
     if next_slide is not None:
-        out.append(f"{BULLET} Next: {_ref(next_slide)}.")
+        out.append(f"{BULLET} {_phrase('next', index)} {_ref(next_slide)}.")
     else:
         out.append(f"{BULLET} Close: thank the audience and invite questions.")
     return "\n".join(out)

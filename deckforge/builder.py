@@ -188,6 +188,31 @@ def _web_images(slide: Slide, deck_dir: Path) -> list[dict[str, Any]]:
     return out
 
 
+def _template_payload(template: Any) -> dict[str, Any]:
+    """Master background, text styles and logo, as stored in ``source_theme``."""
+    if template is None:
+        return {"background": None, "dark": False, "title_color": None, "body_color": None,
+                "title_font": None, "body_font": None, "logo": None}
+    logo = None
+    if template.logo and template.logo.image.saved_path:
+        ext = Path(template.logo.image.saved_path).suffix.lstrip(".").lower()
+        if ext in _BROWSER_IMAGES:
+            logo = {
+                "src": f"images/{Path(template.logo.image.saved_path).name}",
+                "left": round(template.logo.left, 4), "top": round(template.logo.top, 4),
+                "width": round(template.logo.width, 4), "height": round(template.logo.height, 4),
+            }
+    return {
+        "background": template.background,
+        "dark": template.dark,
+        "title_color": template.title_color,
+        "body_color": template.body_color,
+        "title_font": template.title_font,
+        "body_font": template.body_font,
+        "logo": logo,
+    }
+
+
 def _derive_sections(slides: list[dict[str, Any]], parsed: ParsedPresentation) -> list[dict[str, Any]]:
     """Sections from the .pptx; else one per "Section Header" slide; else a single one."""
     sections: list[dict[str, Any]] = []
@@ -246,7 +271,7 @@ def apply_settings(deck: dict[str, Any], settings: Mapping[str, Any] | None = No
         s.setdefault("source_notes", s.get("notes", ""))
         s.setdefault("original_notes", s["source_notes"])
         s.setdefault("time_marker", s.get("time_min"))
-    for i, (s, look) in enumerate(zip(slides, assign_looks(theme, slides))):
+    for i, (s, look) in enumerate(zip(slides, assign_looks(theme, slides, deck.get("source_theme")))):
         s["look"] = look
         # Notes edited by the presenter always win over generated ones.
         write = not s.get("notes_edited") and (
@@ -266,8 +291,12 @@ def apply_settings(deck: dict[str, Any], settings: Mapping[str, Any] | None = No
             s["notes"] = s["source_notes"]
         s["notes_auto"] = write
         s["time_suggested"] = suggest_minutes(s, s["source_notes"])
-    minutes, sources = fit_times(((s["time_marker"], s["time_suggested"]) for s in slides), max_minutes)
+    # A time set by hand (time_override) acts like a marker and wins over suggestions.
+    fixed = [s.get("time_override") if s.get("time_override") is not None else s["time_marker"] for s in slides]
+    minutes, sources = fit_times(zip(fixed, (s["time_suggested"] for s in slides)), max_minutes)
     for s, m, src in zip(slides, minutes, sources):
+        if src == "marker" and s.get("time_override") is not None:
+            src = "edited"
         s["time_min"], s["time_source"] = round(m, 2), src
 
     deck["theme"] = theme
@@ -307,6 +336,9 @@ def build_deck(
 
     cover = slides[0] if slides else {}
     theme_obj = parsed.theme
+    template = parsed.template
+    for slide_payload, slide in zip(slides, visible):
+        slide_payload["background"] = slide.background
     source_title = parsed.core.get("title") or cover.get("title") or deck_id
     deck: dict[str, Any] = {
         "schema": SCHEMA_VERSION,
@@ -323,6 +355,7 @@ def build_deck(
             "colors": theme_obj.colors,
             "major_font": theme_obj.major_font.latin,
             "minor_font": theme_obj.minor_font.latin,
+            **_template_payload(template),
         }
         if theme_obj
         else None,
@@ -352,11 +385,17 @@ def theme_css(deck: dict[str, Any]) -> str:
         f" (theme {json.dumps(src.get('name'))}). Generated — do not edit. */",
         f'[data-theme="pptx"][data-deck="{deck["id"]}"] {{',
     ]
+    if src.get("dark"):
+        lines.append("  color-scheme: dark;")
     for slot, value in (src.get("colors") or {}).items():
         lines.append(f"  --pp-{slot}: {value};")
-    for key, var in (("major_font", "--pp-major"), ("minor_font", "--pp-minor")):
+    for key, var in (("background", "--pp-bg"), ("body_color", "--pp-text"), ("title_color", "--pp-title")):
         if src.get(key):
-            lines.append(f"  {var}: {json.dumps(src[key])};")
+            lines.append(f"  {var}: {src[key]};")
+    for key, fallback, var in (("title_font", "major_font", "--pp-major"), ("body_font", "minor_font", "--pp-minor")):
+        font = src.get(key) or src.get(fallback)
+        if font:
+            lines.append(f"  {var}: {json.dumps(font)};")
     lines.append("}")
     return "\n".join(lines) + "\n"
 
@@ -408,6 +447,9 @@ def build_deck_dir(
             for img in slide.images:
                 if img.saved_path:
                     img.saved_path = str(images / Path(img.saved_path).name)
+        for template in parsed.templates:
+            if template.logo and template.logo.image.saved_path:
+                template.logo.image.saved_path = str(images / Path(template.logo.image.saved_path).name)
         deck = build_deck(
             parsed, deck_dir, deck_id=deck_id or deck_dir.name, theme=theme, title=title,
             notes=notes, max_minutes=max_minutes,

@@ -23,7 +23,14 @@
    "folHlink": "#800080"
   },
   "major_font": "Georgia",
-  "minor_font": "Segoe UI"
+  "minor_font": "Segoe UI",
+  "background": "#FFFFFF",
+  "dark": false,
+  "title_color": "#000000",
+  "body_color": "#000000",
+  "title_font": "Georgia",
+  "body_font": "Segoe UI",
+  "logo": null
  },
  "source": {
   "filename": "quarterly-business-review.pptx",
@@ -76,6 +83,7 @@
    "source_notes": "Welcome. Frame the quarter in one sentence: adoption is up, cost per study is down.",
    "original_notes": "Welcome. Frame the quarter in one sentence: adoption is up, cost per study is down.",
    "time_marker": 1.0,
+   "background": null,
    "look": "acme-cover",
    "notes_auto": false,
    "time_suggested": 1.0,
@@ -119,6 +127,7 @@
    "source_notes": "Keep this under a minute — the detail is in the next slides.",
    "original_notes": "Keep this under a minute — the detail is in the next slides.",
    "time_marker": 1.0,
+   "background": null,
    "look": "acme-agenda",
    "notes_auto": false,
    "time_suggested": 2.25,
@@ -259,6 +268,7 @@
    "source_notes": "Spend time on cost per study — explain the one-off validation effort.",
    "original_notes": "Spend time on cost per study — explain the one-off validation effort.",
    "time_marker": 3.0,
+   "background": null,
    "look": "acme-content",
    "notes_auto": false,
    "time_suggested": 2.5,
@@ -306,6 +316,7 @@
    "source_notes": "Point at the August step: that is the template catalog launch.",
    "original_notes": "Point at the August step: that is the template catalog launch.",
    "time_marker": 3.0,
+   "background": null,
    "look": "acme-content",
    "notes_auto": false,
    "time_suggested": 2.25,
@@ -441,6 +452,7 @@
    "source_notes": "Latin America is the breakout — São Paulo hub went live in July.",
    "original_notes": "Latin America is the breakout — São Paulo hub went live in July.",
    "time_marker": 2.0,
+   "background": null,
    "look": "acme-content",
    "notes_auto": false,
    "time_suggested": 2.25,
@@ -476,6 +488,7 @@
    "source_notes": "Ask for the two reviewer headcount here.",
    "original_notes": "Ask for the two reviewer headcount here.",
    "time_marker": 2.0,
+   "background": null,
    "look": "acme-content",
    "notes_auto": false,
    "time_suggested": 1.75,
@@ -511,6 +524,7 @@
    "source_notes": "Close with the ask and the date of the next review.",
    "original_notes": "Close with the ask and the date of the next review.",
    "time_marker": 2.0,
+   "background": null,
    "look": "acme-content",
    "notes_auto": false,
    "time_suggested": 1.75,
@@ -533,6 +547,7 @@
    "source_notes": "Leave the contact slide up during Q&A.",
    "original_notes": "Leave the contact slide up during Q&A.",
    "time_marker": 3.0,
+   "background": null,
    "look": "acme-cover",
    "notes_auto": false,
    "time_suggested": 1.0,
@@ -549,7 +564,7 @@
  "duration_min": 17.0,
  "library": {
   "source_filename": "quarterly-business-review.pptx",
-  "added_at": "2026-12-04T19:05:43+00:00",
+  "added_at": "2026-12-04T22:44:49+00:00",
   "last_opened_at": null
  }
 });

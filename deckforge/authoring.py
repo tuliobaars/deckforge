@@ -27,7 +27,7 @@ A_NS = "http://schemas.openxmlformats.org/drawingml/2006/main"
 SECTION_EXT_URI = "{521415D9-36F7-43E2-AB2F-B90AF26B5E84}"
 
 # Layout indices of python-pptx's default template.
-L_TITLE, L_CONTENT, L_SECTION, L_TITLE_ONLY, L_BLANK = 0, 1, 2, 5, 6
+L_TITLE, L_CONTENT, L_SECTION, L_TITLE_ONLY = 0, 1, 2, 5
 
 Bullet = str | tuple[str, int]
 
@@ -78,6 +78,34 @@ def set_theme(
     part._blob = etree.tostring(root, xml_declaration=True, encoding="UTF-8", standalone=True)
 
 
+def add_master_picture(prs: Any, image: str | Path, box: tuple[float, float, float, float], name: str = "Logo") -> None:
+    """Place a picture on the first slide master (e.g. a logo); ``box`` as slide fractions."""
+    from pptx.oxml.shapes.picture import CT_Picture
+
+    master = prs.slide_masters[0]
+    _, r_id = master.part.get_or_add_image_part(str(image))
+    w, h = int(prs.slide_width), int(prs.slide_height)
+    left, top, width, height = box
+    from PIL import Image as PILImage
+
+    with PILImage.open(image) as im:  # keep the picture's aspect ratio inside the box
+        ratio = im.width / im.height
+    if width * w / ratio > height * h:
+        width = height * h * ratio / w
+    else:
+        height = width * w / ratio / h
+    tree = master.shapes._spTree
+    shape_id = max((int(x) for x in tree.xpath("//p:cNvPr/@id")), default=1) + 1
+    pic = CT_Picture.new_pic(shape_id, name, name, r_id, int(w * left), int(h * top), int(w * width), int(h * height))
+    tree.append(pic)
+
+
+def make_dark_template(prs: Any) -> None:
+    """Swap the master colour map so backgrounds use dk1/dk2 and text lt1/lt2."""
+    clr_map = prs.slide_masters[0]._element.find(qn("p:clrMap"))
+    clr_map.set("bg1", "dk1"), clr_map.set("tx1", "lt1"), clr_map.set("bg2", "dk2"), clr_map.set("tx2", "lt2")
+
+
 class DeckWriter:
     def __init__(
         self,
@@ -90,6 +118,9 @@ class DeckWriter:
         theme_colors: dict[str, str] | None = None,
         major_font: str | None = None,
         minor_font: str | None = None,
+        master_logo: str | Path | None = None,
+        master_logo_box: tuple[float, float, float, float] = (0.84, 0.04, 0.12, 0.07),
+        dark_template: bool = False,
     ) -> None:
         self.prs = Presentation()
         if aspect == "16:9":
@@ -101,6 +132,10 @@ class DeckWriter:
         self.prs.core_properties.subject = subject
         if theme_name or theme_colors or major_font or minor_font:
             set_theme(self.prs, name=theme_name, colors=theme_colors, major_font=major_font, minor_font=minor_font)
+        if master_logo:
+            add_master_picture(self.prs, master_logo, master_logo_box)
+        if dark_template:
+            make_dark_template(self.prs)
         self._sections: list[tuple[str, list[Any]]] = []
 
     # --- geometry ----------------------------------------------------------------------

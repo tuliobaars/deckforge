@@ -1,0 +1,103 @@
+{
+  "_about": "Concept thesaurus for DeckForge AutoNotes. Each concept lists words and phrases with a similar meaning (matched on word stems, case-insensitive) and a speaking tip. Slides are classified by concept so notes can give contextual advice and link slides that talk about the same thing in different words. 'phrases' holds interchangeable wordings used to vary the notes.",
+  "concepts": {
+    "agenda": {
+      "label": "the agenda",
+      "words": ["agenda", "outline", "contents", "overview", "today", "roadmap for today", "what we will cover", "plan for today", "structure"],
+      "tip": "Say roughly how long each part takes so people can pace themselves."
+    },
+    "goal": {
+      "label": "goals",
+      "words": ["goal", "objective", "aim", "target", "purpose", "mission", "ambition", "intent", "outcome we want", "north star", "okr"],
+      "tip": "Say how success will be measured."
+    },
+    "result": {
+      "label": "results",
+      "words": ["result", "outcome", "finding", "impact", "performance", "achievement", "delivered", "deliver", "shipped", "ship", "progress", "kpi", "metric", "numbers", "adoption", "highlights"],
+      "tip": "Lead with the biggest number, then explain why it moved."
+    },
+    "growth": {
+      "label": "growth",
+      "words": ["growth", "increase", "rise", "improve", "improvement", "gain", "boost", "grow", "grew", "compounding", "faster", "higher", "ahead", "up", "more"],
+      "tip": "Name the driver behind the growth, not just the size."
+    },
+    "decline": {
+      "label": "decline",
+      "words": ["decline", "decrease", "drop", "down", "fall", "fell", "reduce", "reduction", "cut", "lower", "fewer", "behind", "slower", "loss"],
+      "tip": "Explain the cause and what is being done about it."
+    },
+    "risk": {
+      "label": "risks",
+      "words": ["risk", "issue", "threat", "concern", "blocker", "backlog", "failure", "single point of failure", "dependency", "legacy", "mitigation", "mitigate", "flaky"],
+      "tip": "For each risk, name the owner and the mitigation."
+    },
+    "problem": {
+      "label": "the problem",
+      "words": ["problem", "pain", "friction", "bottleneck", "challenge", "struggle", "gap", "hides mistakes", "waiting", "breaks focus", "trust"],
+      "tip": "Make the pain tangible with one real example."
+    },
+    "plan": {
+      "label": "next steps",
+      "words": ["plan", "next", "priority", "priorities", "roadmap", "step", "milestone", "timeline", "schedule", "upcoming", "future", "week", "rollout", "bet", "bets", "recommendation", "recommend"],
+      "tip": "Make owners and dates explicit."
+    },
+    "decision": {
+      "label": "the ask",
+      "words": ["ask", "decision", "decide", "approve", "approval", "request", "budget", "headcount", "investment", "fund", "sign-off", "support needed"],
+      "tip": "State the ask in one sentence and what happens once it is approved."
+    },
+    "method": {
+      "label": "how it works",
+      "words": ["method", "approach", "process", "pipeline", "workflow", "framework", "model", "methodology", "architecture", "engine", "how we", "journey", "flow", "standard", "standards"],
+      "tip": "Walk through the steps in order and keep each one concrete."
+    },
+    "people": {
+      "label": "people",
+      "words": ["team", "people", "contact", "contacts", "owner", "stakeholder", "customer", "user", "reviewer", "buddy", "who", "partner", "audience", "participant"],
+      "tip": "Put names and faces to the roles."
+    },
+    "learning": {
+      "label": "the takeaways",
+      "words": ["learn", "lesson", "takeaway", "insight", "principle", "summary", "conclusion", "recap", "key idea", "habit", "what we would do again"],
+      "tip": "Repeat the one thing you want them to remember."
+    },
+    "evidence": {
+      "label": "the evidence",
+      "words": ["data", "dataset", "table", "figures", "statistics", "analysis", "evidence", "survey", "interview", "interviews", "mentions", "source", "study", "research", "model output", "curve"],
+      "tip": "Say where the numbers come from and how reliable they are."
+    },
+    "demo": {
+      "label": "the demo",
+      "words": ["demo", "walkthrough", "live", "example", "showcase", "exercise", "practice", "your turn", "hands-on", "try"],
+      "tip": "Tell the audience what to watch for before you start."
+    },
+    "closing": {
+      "label": "the close",
+      "words": ["question", "questions", "q&a", "discussion", "thank", "thanks", "thank you", "feedback", "contact us", "glad you are here"],
+      "tip": "Invite questions and repeat each one before answering."
+    },
+    "quality": {
+      "label": "quality",
+      "words": ["quality", "validation", "validated", "reproducible", "traceability", "traceable", "compliance", "regulator", "audit", "cdisc", "verified", "documented"],
+      "tip": "Connect it to trust: what could go wrong without it."
+    },
+    "speed": {
+      "label": "speed",
+      "words": ["fast", "speed", "turnaround", "quick", "latency", "minutes", "days", "weekly", "instantly", "realtime", "real-time"],
+      "tip": "Compare before and after in the same unit."
+    },
+    "product": {
+      "label": "the product",
+      "words": ["launch", "feature", "release", "app", "product", "tool", "platform", "ships", "version", "offline", "html file"],
+      "tip": "Describe it from the user's point of view: what can they do now?"
+    }
+  },
+  "phrases": {
+    "next": ["Next:", "Up next:", "Coming up:", "Then:"],
+    "link": ["Link back to", "Builds on", "Follows", "Picks up from"],
+    "key": ["Key message:", "Main point:", "Headline:", "In one sentence:"],
+    "points": ["points to make:", "points to cover:", "points — take them in order:", "things to land:"],
+    "visual": ["Show the visual:", "Point to the visual:", "Let the visual carry it:", "On screen:"],
+    "table": ["Walk the table:", "Read the table:", "Guide them through the table:", "Talk through the table:"]
+  }
+}

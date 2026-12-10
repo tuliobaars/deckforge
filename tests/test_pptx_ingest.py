@@ -105,12 +105,15 @@ def test_ingest_content_notes_and_timing(synthetic, tmp_path):
         assert s["notes"].strip(), i
         assert s["notes_auto"] is (i not in SPEC["authored_notes"])
     table_notes = slides[3]["notes"]
-    assert "• Walk the table: Q1, Q2 and Change by Region (4 rows)." in table_notes
+    # (the lead-in words vary from slide to slide; the content does not)
+    assert "the table: Q1, Q2 and Change by Region (4 rows)." in table_notes
     assert "  – Total — Q2 530, Change +23%" in table_notes  # merged cell aligned with its column
-    assert "• Next: “Pipeline health” — The pipeline is faster and calmer." in table_notes
-    assert slides[5]["notes"].startswith("• Show the visual: Prototype 1, Prototype 2 and Prototype 3.")
-    assert "Link back to “Pipeline health”" in slides[5]["notes"]
+    assert "“Pipeline health” — The pipeline is faster and calmer." in table_notes.splitlines()[-1]
+    assert "• Tip: Lead with the biggest number" in table_notes  # the slide is about results (thesaurus)
+    assert "Prototype 1, Prototype 2 and Prototype 3." in slides[5]["notes"].splitlines()[0]
+    assert "“Pipeline health” — The pipeline is faster and calmer." in slides[5]["notes"]
     assert slides[2]["notes"].startswith("• Section 2 of 4: Data — Where the numbers come from.")
+    assert "• Theme of this part: results and the evidence." in slides[2]["notes"]
     # content details
     assert slides[1]["bullets"][:3] == [
         {"text": "Results: What changed this quarter", "level": 0},
@@ -223,7 +226,7 @@ def test_notes_edit_roundtrip_into_pptx(synthetic, tmp_path):
     assert updated[0]["notes_edited"] is True and updated[0]["notes_auto"] is False
     assert lib.update(item["id"], notes="all")["notes_written"] == 8  # edits survive "rewrite all"
     assert lib.get(item["id"])["slides"][3]["notes"].startswith("• Edited by hand")
-    assert "Walk the table" in lib.suggest_notes(item["id"], 3)
+    assert "the table: Q1, Q2 and Change" in lib.suggest_notes(item["id"], 3)
 
     prs = Presentation(io.BytesIO(lib.pptx_with_notes(item["id"])))
     notes = [s.notes_slide.notes_text_frame.text if s.has_notes_slide else "" for s in prs.slides]

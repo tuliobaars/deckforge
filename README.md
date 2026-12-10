@@ -1,165 +1,110 @@
 # DeckForge
 
-DeckForge imports PowerPoint files and **recreates** them as HTML presentations.
-Every slide is rebuilt in one of the **18 visual languages** of the sample talk, or kept
-in the file's own template. DeckForge also writes missing **speaker notes**, **suggests
-a time for each slide** (optionally capped at a maximum), and adds a
-**dual-screen presenter console**. It's pure Python with a plain HTML/CSS/JS front end;
-no R, Shiny or Quarto is involved.
+DeckForge imports PowerPoint files and **recreates** them as living HTML presentations.
+You can keep the file's own template (colours, fonts, background, logo), match it to the
+closest look, or use any of the **18 visual languages** of the sample talk. DeckForge also
+writes **speaker notes with context**, suggests a **time for every slide**, and gives you
+a **dual-screen presenter console**. Everything autosaves. It's pure Python with a plain
+HTML/CSS/JS front end; no R, Shiny or Quarto is involved.
 
 The sample talk is *All Teach All Learn — From Static Outputs to Living Instruments*
-(Ana Lima · Acme Corp, 20 Nov 2026). Its handcrafted version ships in `deck/`, and every
-one of its 18 slides has its own visual language.
+(Ana Lima · Acme Corp, 20 Nov 2026). Its handcrafted original ships in `deck/`.
 
 ## Quick start
 
 ```bash
-python -m pip install -e ".[test]"     # python-pptx, lxml, Pillow (+ pytest, playwright)
-python -m deckforge serve               # opens the homepage (root index.html)
+python -m pip install -e ".[test]"     # python-pptx, lxml, Pillow (+ pytest, playwright, jsonschema)
+python -m deckforge serve               # opens the homepage
 ```
 
-## The homepage: import & present
+## The site: a homepage and a three-step wizard
 
-The repository's root `index.html` is the primary entry point.
+The steps live in the top bar, like an install wizard: **Home · ① Import · ② Notes &
+timing · ③ Present**. Finished steps get a tick, and steps 2 and 3 unlock once a
+presentation is chosen.
 
-**Import a presentation** in four steps:
+| Page | What it does |
+|---|---|
+| **Home** (`index.html`) | A showcase. A live stage plays example slides with their transitions; below are how it works, the features, the 18 looks (click one to see the stage in it) and the examples. It opens in a random look each time (`?look=<id>` pins one). |
+| **① Import** (`app/import.html`) | Drop a `.pptx`, pick one of 10 samples, or continue a recent presentation. Then choose how to recreate it (below), with a live preview of your own slides. |
+| **② Notes & timing** (`app/notes.html`) | Choose the AutoNotes mode, a maximum total time and the look. A timing overview shows each section. Every slide has editable notes and editable minutes. Everything autosaves. |
+| **③ Present** (`app/present.html`) | Play the deck, or present it on two screens. Take it with you as standalone HTML, the `.pptx` with your notes, Markdown notes or a JSON extraction. Also holds your presentations and the tools (the CLI as buttons). |
 
-1. **Choose a `.pptx`**, or drop it onto the page.
-2. **Recreate the slides with:**
-   - **Keep original template**: the colours and fonts extracted from your file;
-   - **Acme template**: the corporate look of sample slides 1–3 (cover for title, section
-     and closing slides; agenda rail for agenda slides; content look for the rest);
-   - **Journey**: every slide takes the next look of the sample deck, from the Acme cover
-     to the Q&A playground, just as the original talk morphs;
-   - **any of the 18 looks**, shown with a live preview.
-3. **Speaker notes:** keep yours and write the missing ones, write new notes for every
-   slide, or leave notes as they are. Generated notes are short bullet points built from
-   the slide **and its context**: the key message, each point as a full phrase, real table
-   values ("Europe: Q2 210, Q3 248"), the visual to show, a link back to the previous
-   slide, and what comes next.
-4. **Timing:** each slide gets a suggested time based on its layout, amount of text,
-   bullets, table size, images and the length of any notes you wrote. A note starting
-   with `[2 min]` overrides the suggestion. Set a **maximum total time** and the
-   suggestions are scaled down to fit; if your own markers already exceed it, every slide
-   is scaled.
+**Interactive tutorial:** use "Start the interactive tutorial" on the homepage, or
+"? Tutorial" in the top bar. It spotlights each part of the three pages, explains it and
+waits for you to actually do the step (pick a sample, pick a look, click Next). It
+continues across pages, and Esc ends it.
 
-The rest of the homepage:
+Opened straight from disk (`file://`), everything still works with the samples: note edits
+are kept in your browser. Importing files, settings, minutes and exports need
+`deckforge serve`.
 
-- **Your presentations**, most recently opened first. Each card offers ▶ Open,
-  🖥 Present, ⚙ Recreate (change look, notes, maximum time, per-section budgets),
-  ⬇ Standalone (player + deck that works offline), ⬇ JSON (the extraction), ⬇ .pptx, and 🗑.
-- **Examples**: ten decks built from real `.pptx` files.
-- **Tools**: the CLI as buttons. Each button shows its equivalent command:
+### Recreate with…
 
-  | Button | Command |
-  |---|---|
-  | Regenerate the examples | `deckforge examples` |
-  | Regenerate the demo pages | `deckforge demo` |
-  | Check the original deck | `deckforge check` |
-  | Original deck's HTML demos | `deckforge demos` |
-  | Export the original deck | `deckforge export` |
-  | Looks & recreate modes | `deckforge styles` |
-  | Extract a .pptx as JSON | `deckforge parse` |
-  | Acme brand images | `deckforge brand` |
-  | ⬇ Standalone (on each card) | `deckforge build` |
+| Choice | Result |
+|---|---|
+| **Keep my template** | Your file's colour scheme, fonts, master background (dark templates stay dark), title and text colours, and the logo on the slide master, placed where it was |
+| **Match my template** | The closest of the 18 looks, by background lightness and accent hues |
+| **Acme template** | The corporate look of sample slides 1–3: cover for title, section and closing slides; agenda rail for agenda slides; content look for the rest |
+| **Journey** | Each slide takes the next look of the sample deck, as the original talk does |
+| **Any of the 18 looks** | One visual language for every slide |
 
-Opened straight from disk (`file://`), the homepage still lists examples and earlier
-presentations, but it's read-only: importing and tools need `deckforge serve`.
-The homepage opens in a **random look from the sample deck** each time
-(`index.html?look=<id>` pins one).
+## Slide transitions
 
-## Editing speaker notes
+When you change slides, the old one fades out underneath while the new one fades in, so
+the colours morph between looks. Its elements then arrive one after another (eyebrow,
+title, text, each bullet, then media sliding in). Going back reverses the direction. It's
+deliberately subtle. **M** turns animations off, and the OS "reduce motion" setting is
+respected.
 
-Notes are easy to change wherever you see them:
+## AutoNotes
 
-- **Player:** press **E** (or ✎ Edit in the notes drawer), type, then **Ctrl/Cmd+S**.
-  Moving to another slide saves an open edit.
-- **Presenter console:** the same ✎ Edit / **E** in the notes panel.
-- **Notes editor** (✎ Notes on any card, or "All notes"): every slide with its thumbnail
-  and an editable box. Edits autosave (or press Save all, Ctrl/Cmd+S). Per slide you have
-  ✨ Suggest (fresh notes from the slide and its neighbours) and ↺ Revert to original.
-  ✨ Fill empty writes every empty slide. ⬇ .md exports all notes, and
-  ⬇ .pptx with notes writes them back into the original PowerPoint, with `[N min]`
-  markers, so re-importing keeps your timing.
+Generated notes are short bullet points, built from the slide and its context:
 
-Where edits are stored:
+- the **key message** (the lede or first point) and each **point as a full phrase**;
+- **table rows with real values** ("Europe — Q2 210, Q3 248, Change +18%"), with merged
+  cells aligned to their columns;
+- the **figures to stress** ("Teams onboarded +23%; tickets per team down 31%");
+- the **visual** to show (its alt text) and the source or caption;
+- a **link back** to the previous slide, noting what they share ("same thread: results");
+- a **callback** to an earlier slide on the same subject;
+- a **speaking tip** for what the slide is about;
+- what comes **next**.
 
-- **With `deckforge serve`:** edits are saved into the presentation. This applies to
-  library decks and to the examples, which are committed files, so editing an example
-  changes what's in the repo.
-- **Opened from disk:** edits are kept in this browser (`localStorage`) and reapplied
-  each time you open the deck.
+The context comes from a **thesaurus** (`deckforge/data/thesaurus.json`): 18 concepts
+such as *risk*, *results*, *growth*, *plan* and *the ask*, each with words of similar
+meaning matched on word stems. "Blockers", "concerns" and "a growing backlog" are all
+recognised as *risk*, so related slides are linked even when they use different words.
+Lead-in phrases vary from slide to slide so the notes don't repeat themselves.
 
-Edited notes always win over generated ones, even if you later choose "write new notes
-for every slide".
+Modes: keep your notes and write the missing ones (default), write new notes for every
+slide, or leave notes as they are. Notes you edit always win.
 
-## The 18 looks
+## Timing
 
-| # | Look | Sample slide | Character |
-|---|---|---|---|
-| 1 | Acme Cover | cover | photo scrim, white type, orange accents |
-| 2 | Acme Agenda | agenda | orange rail, numbered rows with dividers |
-| 3 | Acme Content | How Every Project Connects | crisp white, orange rule above titles |
-| 4 | Lumen Paper | lumenJourney | warm paper, blue→violet gradient headlines |
-| 5 | Lumen Day | taiga | light glass, 24px radii |
-| 6 | Neue Bridge | evolution map | teal dot-grid, monospaced headlines |
-| 7 | Neue Light | teal_neue | calm, dense clinical light |
-| 8 | Neue Dark | BlockR | dark instrument panel, ✓ bullets |
-| 9 | Neue Emerald | tealdeck | green-black, emerald glass |
-| 10 | Lumen Quant | QuantSkill | indigo night glass, violet→pink |
-| 11 | Lab Divider | After-Hours R&D Lab | centred twilight, accent phrase |
-| 12 | Lab Twilight | WorldWrapped | twilight navy, green gradient headlines |
-| 13 | Lumen Polyglot | PolyglotR | peach sunset glass |
-| 14 | aconteceR Dusk | Mandarin tones | purple dusk, amber accent word |
-| 15 | Stage Amber | RockShiny | concert black, amber→pink lead word |
-| 16 | Golden Hour | Everyday R Apps | golden sky with a low sun |
-| 17 | Finale | One Codebase. Any Screen. | night finale, tri-colour phrase |
-| 18 | Q&A Playground | Questions & Live Playground | colour-edged dock tiles |
+Each slide gets a suggested time from its layout, text, bullets, table size, images and
+the length of your own notes. A note starting with `[2 min]` or a minute value you edit
+in step 2 wins over the suggestion. With a maximum total time, suggestions shrink to fit;
+if your fixed times alone exceed it, everything scales. Section budgets are the sums,
+unless you override them.
 
-The colours come from each slide's phase in `deck/css/deck.css`. Slides that share a
-palette (1–3, 11/12, 17/18) differ in structure: title treatment, bullet style,
-alignment and decoration.
+## Autosave
 
-## Demo: 10 examples × 18 looks
-
-`demo/index.html` compares all 18 looks side by side on any example. Each
-`demo/<look>.html` is the full player, with:
-
-- a picker for the ten examples;
-- a feature tour (timer, notes, grid, presenter, looks, shortcuts);
-- ‹ › links to step through the looks.
-
-| # | Example | Shows |
-|---|---|---|
-| 1 | All Teach All Learn | **the current talk**, recreated as a Journey (exactly the original 18 looks) |
-| 2 | Quarterly Business Review | Acme template, KPI tables, merged cells, chart, hidden slide |
-| 3 | Clinical Data Standards 101 | 4:3 training deck, section headers, diagram |
-| 4 | Offline-First Web Apps | image-heavy talk |
-| 5 | Launching Lumen Notes | product launch, statements |
-| 6 | Sprint 42 Review | **no notes**: DeckForge writes them and suggests timing |
-| 7 | User Research Findings | no notes, **capped at 8 minutes** |
-| 8 | Welcome to Acme | kept in its **own PPTX template** (4:3) |
-| 9 | Survival Analysis Workshop | partial notes, generated Kaplan–Meier chart |
-| 10 | Town Hall 2026 | all notes rewritten, **capped at 15 minutes** |
-
-All figures in the examples are illustrative.
+| Where | What is saved |
+|---|---|
+| Step 2 | Notes as you type; slide minutes; the notes mode, maximum time and look (with a saved/saving indicator) |
+| Player, presenter console | The notes editor (**E**) autosaves while you type; Done or Esc closes it |
+| Player | Your slide. Opening a deck again resumes where you were |
+| Presenter console | Elapsed time and time per slide and per section, every few seconds. A reload restores them; **R** resets |
+| Offline (`file://`) | Note edits are kept in your browser and reapplied on every open |
 
 ## Presenting on two screens
 
-Choose 🖥 Present on a card, or press **P** in the player, to open the presenter console.
-Then click **Open audience screen** (or press **A**). Share that window, or move it to the
-projector and press **F** there; **Use 2nd screen** asks the browser for permission to
-place it automatically.
-
-The console shows:
-
-- the current slide and a preview of the next one;
-- elapsed and remaining time, time on this slide vs. its target, and pace (ahead/behind);
-- large, adjustable speaker notes;
-- time per section against each section's budget, with overruns in red.
-
-Navigation works from either window. **B** blanks the audience screen, and changing
-the look applies to both windows.
+The presenter console shows the current and next slide, large editable notes, elapsed
+and remaining time, time on this slide vs. its target, pace, and time per section. Click
+**Open audience screen** (or press **A**), then share that window or move it to the
+projector and press **F**. Navigation works from either window, **B** blanks the audience
+screen, and a look change applies to both.
 
 ## Player shortcuts
 
@@ -167,91 +112,86 @@ the look applies to both windows.
 |---|---|
 | `→` `Space` `PgDn` / `←` `PgUp` | Next / previous slide |
 | `Home` / `End`, digits + `Enter` | First / last slide, jump to slide N |
-| `T` (double-click resets) | Countdown timer for the whole deck |
-| `N` | Speaker notes drawer |
+| `T` (double-click resets) | Countdown timer |
+| `N` / `E` | Speaker notes / edit them |
 | `G` / `O` | Overview grid by section |
 | `P` | Presenter console (dual screen) |
-| `V` | Next look ("as designed" → 18 looks → original template) |
-| `B` / `.` | Black screen |
-| `F` | Fullscreen |
-| `?` | Help; click an image to zoom |
+| `V` / `M` | Next look / animations on–off |
+| `B` / `.`, `F`, `?` | Black screen, fullscreen, help |
+
+## Demo: 10 examples × 18 looks
+
+`demo/index.html` compares all 18 looks on any example. `demo/<look>.html` is the full
+player with the ten examples, a feature tour, and ‹ › links between looks. The examples
+include:
+
+- the current talk as a Journey;
+- decks with no notes (AutoNotes writes them);
+- decks capped at a maximum time;
+- a deck in its own template with the Acme logo on its master.
+
+All figures are illustrative.
 
 ## Command line
 
 ```bash
 deckforge serve [--port N] [--no-browser] [--library DIR]
-deckforge add talk.pptx --theme journey --notes missing --max-minutes 20
+deckforge add talk.pptx --theme match --notes missing --max-minutes 20
 deckforge list | remove ID
-deckforge build talk.pptx out/ --theme acme-template     # standalone player + deck (--deck-only for the deck)
+deckforge build talk.pptx out/ --theme journey        # standalone player + deck (--deck-only: just the deck)
 deckforge parse talk.pptx -o talk.json --images imgs/
 deckforge styles | examples | demo | demos | brand | schema | export [DEST] | check [HTML] | open [FILE]
 ```
 
-`deckforge build` calls `deckforge.ingest.ingest()`, which is also the Python entry
-point. It validates the generated `deck.json` against the JSON Schema in
-`deckforge/schemas/deck.schema.json`. A deck folder holds:
+`--theme` accepts any look id, `pptx`, `match`, `journey` or `acme-template`.
+`deckforge build` goes through `deckforge.ingest.ingest()`, which validates `deck.json`
+against `deckforge/schemas/deck.schema.json`. A deck folder holds:
 
 - `deck.json`, plus `deck.js` (the same data, loadable from `file://`);
-- `theme.css`: the template's colours and fonts as CSS variables, used by the
-  "Original PPTX template" look;
-- `images/`.
-
-`--theme` accepts any look id (`deckforge styles`), `journey`, `acme-template` or `pptx`.
-`python -m deckforge …` works without installing.
+- `theme.css` with the template's colours, background, text colours and fonts;
+- `images/`, including the template logo.
 
 ## Layout
 
 ```
-index.html      homepage: import & recreate, your presentations, examples, tools
-app/            player.html, presenter.html, notes.html, css/, js/, assets/brand/
-deck/           the handcrafted sample deck + its standalone HTML demos
-examples/       10 example decks: source.pptx, deck.json, deck.js, images/
-demo/           index.html + one page per look (18)
-library/        imported presentations (git-ignored; DECKFORGE_LIBRARY to move it)
-deckforge/      pptx_parser, builder, styling (looks/notes/timing), library, server, ingest,
-                schema (+ schemas/deck.schema.json), export, brand, authoring, examples, demo, cli
-tests/          pytest unit + Playwright tests, test_pptx_ingest.py, check_deck_ui.py
+index.html      homepage (showcase)
+app/            import.html · notes.html · present.html (wizard), player.html, presenter.html,
+                css/, js/ (core, wizard, home, import, notes, present, player, presenter), assets/brand/
+deck/           the handcrafted sample deck, its HTML demos, brand images and films
+examples/       10 example decks (source.pptx, deck.json, deck.js, theme.css, images/)
+demo/           index.html + one page per look
+library/        imported presentations (git-ignored; DECKFORGE_LIBRARY moves it)
+deckforge/      pptx_parser, builder, styling (looks, thesaurus, AutoNotes, timing), library, server,
+                ingest, schema, export, brand, authoring, examples, demo, cli, data/thesaurus.json
+tests/          see below
 ```
 
 ## Tests
 
 ```bash
-python -m pytest                          # everything (browser tests need Playwright's Chromium)
-python -m pytest -m "not e2e"             # skip browser tests
-python -m pytest tests/test_pptx_ingest.py
-python3 tests/check_deck_ui.py            # browser checks of every deck (add --server, --quick, --screenshots DIR)
+python -m pytest                        # everything (browser tests need Playwright's Chromium)
+python -m pytest -m "not e2e"           # without the browser
+python3 tests/check_deck_ui.py          # browser checks of every deck and page (--server, --quick, --screenshots DIR)
 ```
 
-- **`tests/test_pptx_ingest.py`** generates a template with custom theme colours and
-  fonts, then builds a 10-slide presentation from it with python-pptx
-  (`tests/synthetic_pptx.py`). The deck has sections, bullet levels, a merged table,
-  grouped pictures, notes with and without timing markers, Unicode text and a hidden
-  slide. The test runs the ingestor (API and CLI) and verifies:
-  - the JSON against the schema;
-  - the generated CSS (`theme.css` colours and fonts; every look used is defined; every
-    CSS `url()` resolves);
-  - the assets (images exist with the right sizes, no orphans, brand assets bundled,
-    every page reference resolves);
-  - the notes round trip into a `.pptx`.
-- **`tests/check_deck_ui.py`** opens every example, a freshly ingested synthetic deck,
-  the original deck and the homepage in Chromium. It checks:
-  - rendering: every slide has a layout and a look, text fits the canvas, images load;
-  - keyboard navigation: →, Space, PgDn, ←, PgUp, Home, End, digits+Enter, and the URL hash;
-  - notes: present on every slide, and edit → save → reload → revert works;
-  - the overview grid, help overlay, presenter console and notes editor;
-  - **no console errors**.
-
-  It prints PASS/FAIL per check and exits non-zero on any failure.
+| File | Covers |
+|---|---|
+| `test_pptx_parser.py` | Theme colours and fonts, the template (background through the colour map and luminance modifiers, gradients, dark templates, master logo vs. backdrop, per-slide backgrounds), text, tables, images, notes, sections |
+| `test_builder.py` | Layouts, timing markers, sections, template payload, `theme.css`, time overrides, authoring helpers |
+| `test_styling.py` | Looks and palettes (checked against the CSS), template matching, journey and Acme template, the thesaurus, AutoNotes (context, callbacks, figures, tips, phrase variation), suggested and fitted times |
+| `test_library.py` / `test_server.py` | Import options, settings, notes, times, exports, tools, Range requests, CSRF header |
+| `test_pptx_ingest.py` | Synthetic template + multi-slide `.pptx` (python-pptx) through the ingestor: JSON Schema, CSS, assets, notes round trip |
+| `test_examples_demo.py` | The 10 examples and the demo pages |
+| `test_deck.py` | The handcrafted deck: references, brand images, films, captions |
+| `test_repo_hygiene.py` | No R or Quarto files, no old names, no junk files, no unused assets, scripts or modules |
+| `test_e2e.py` | Homepage, the wizard with autosave, the tutorial, player features, transitions, resume, presenter sync and timing restore, demo pages, standalone export, the UI checker |
 
 ## Assets
 
 - **Acme brand images** (`deck/assets/brand`, `app/assets/brand`) are generated by
-  `deckforge brand`: colour and white logos, the sunrise cover and the agenda bar. The
-  original deck and the three Acme looks use them.
-- **QuantSkill films** (`deck/assets/video`): the 60 s launch film and the 30 s teaser,
-  with posters. Each has a VP9/Opus `.webm` copy for browsers without H.264 (the player
-  only loads a format the browser can decode). The launch film has captions from its
-  `.srt`, converted to `.vtt` and also embedded inline in the deck so they show from
-  `file://`. The server supports HTTP Range requests, so the films can be seeked.
+  `deckforge brand`.
+- **QuantSkill films** (`deck/assets/video`): the launch film and the teaser, each with a
+  VP9/Opus `.webm` fallback and a poster. The launch film has WebVTT captions, also
+  embedded inline in the deck so they show from `file://`.
 
-Native PowerPoint charts, SmartArt and animations are not recreated; pictures are.
+Native PowerPoint charts, SmartArt and animations aren't recreated; pictures are.

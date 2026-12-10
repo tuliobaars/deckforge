@@ -260,3 +260,37 @@ def test_looks_match_the_web_player():
     css = (REPO_ROOT / "app" / "css" / "themes.css").read_text(encoding="utf-8")
     for theme in THEMES:
         assert f'[data-theme="{theme}"]' in css
+
+
+def test_template_is_carried_into_the_deck(tmp_path):
+    from deckforge.builder import theme_css
+
+    logo = tmp_path / "logo.png"
+    Image.new("RGBA", (300, 100), (255, 103, 31, 255)).save(logo)
+    w = DeckWriter("Dark", theme_colors={"dk1": "0B1020", "lt1": "F5F7FF", "accent1": "22D3EE"},
+                   major_font="Inter", minor_font="Lato", dark_template=True, master_logo=logo)
+    w.title_slide("Hello", "World")
+    deck = build_deck_dir(w.save(tmp_path / "dark.pptx"), tmp_path / "deck", theme="pptx")
+    src = deck["source_theme"]
+    assert (src["background"], src["dark"], src["title_color"], src["body_color"]) == ("#0B1020", True, "#F5F7FF", "#F5F7FF")
+    assert (src["title_font"], src["body_font"]) == ("Inter", "Lato")
+    assert src["logo"]["src"] == "images/template-logo.png" and (tmp_path / "deck" / src["logo"]["src"]).is_file()
+    css = theme_css(deck)
+    for line in ("color-scheme: dark;", "--pp-bg: #0B1020;", "--pp-text: #F5F7FF;", "--pp-title: #F5F7FF;",
+                 '--pp-major: "Inter";', '--pp-minor: "Lato";'):
+        assert line in css
+    assert deck["slides"][0]["background"] is None
+
+
+def test_time_overrides(authored, tmp_path):
+    # markers (1 + 2 + 3 min) + an edit of 4 min fit in 12; the remaining suggestions shrink around them
+    deck = build_deck_dir(authored, tmp_path / "deck", max_minutes=12)
+    deck["slides"][2]["time_override"] = 4.0
+    apply_settings(deck)
+    s = deck["slides"][2]
+    assert (s["time_min"], s["time_source"]) == (4.0, "edited")
+    assert {x["time_source"] for x in deck["slides"] if x["index"] not in (0, 1, 2, 6)} == {"scaled"}
+    assert sum(x["time_min"] for x in deck["slides"]) <= 12 + 1e-9
+    deck["slides"][2]["time_override"] = None
+    apply_settings(deck)
+    assert deck["slides"][2]["time_source"] in ("suggested", "scaled")

@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="neue-dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Step 1 · Import — DeckForge</title>
+  <link rel="stylesheet" href="css/themes.css">
+  <link rel="stylesheet" href="css/app.css">
+</head>
+<body class="df-site">
+  <div class="df-ambient" aria-hidden="true"></div>
+  <main class="df-page df-wizard-page">
+    <div class="df-step-head">
+      <div class="df-kicker">Step 1 of 3</div>
+      <h1>Import a presentation</h1>
+      <p>Choose a .pptx — or a sample — and how DeckForge should recreate its slides.</p>
+    </div>
+    <div class="df-step-grid">
+      <section class="df-panel-card" id="sourceCard" aria-labelledby="srcTitle">
+        <h2 id="srcTitle">Presentation</h2>
+        <div class="df-drop" id="drop">
+          <label class="df-btn df-btn-primary" for="fileInput" style="cursor:pointer">Choose .pptx…</label>
+          <input id="fileInput" type="file" accept=".pptx,application/vnd.openxmlformats-officedocument.presentationml.presentation" hidden>
+          <span class="df-file-name" id="fileName">or drop it here</span>
+        </div>
+        <p class="df-hint" id="offlineNote" hidden>Opened without the server: importing files is off, but every sample works.
+          Start <code>python -m deckforge serve</code> to import your own .pptx.</p>
+        <h3>Or try a sample</h3>
+        <div class="df-sample-list" id="samples"></div>
+        <div id="recentBlock" hidden>
+          <h3>Or continue with a recent presentation</h3>
+          <div class="df-sample-list" id="recent"></div>
+        </div>
+        <div class="df-source-summary" id="sourceSummary">Nothing chosen yet.</div>
+      </section>
+      <section class="df-panel-card" id="styleCard" aria-labelledby="styleTitle">
+        <h2 id="styleTitle">Recreate the slides with <span class="df-kicker" id="styleChosen"></span></h2>
+        <div class="df-look-grid" id="lookGrid" role="radiogroup" aria-label="Recreate with"></div>
+        <div class="df-preview-main" id="stylePreview"></div>
+        <div class="df-preview-strip" id="styleStrip"></div>
+        <p class="df-hint" id="styleBlurb"></p>
+      </section>
+    </div>
+    <div class="df-step-actions">
+      <a class="df-btn" href="../index.html">← Home</a>
+      <div class="df-step-status"><div class="df-upload-bar" id="uploadBar" hidden><i></i></div><span class="df-msg" id="importMsg" role="status"></span></div>
+      <button type="button" class="df-btn df-btn-primary df-btn-lg" id="nextBtn" disabled>Next: Notes &amp; timing →</button>
+    </div>
+  </main>
+  <script>window.DECKFORGE_CONFIG = { root: "../" };</script>
+  <script src="js/core.js"></script>
+  <script src="js/wizard.js"></script>
+  <script src="js/import.js"></script>
+</body>
+</html>

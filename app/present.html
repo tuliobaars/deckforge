@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="neue-dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Step 3 · Present — DeckForge</title>
+  <link rel="stylesheet" href="css/themes.css">
+  <link rel="stylesheet" href="css/app.css">
+</head>
+<body class="df-site">
+  <div class="df-ambient" aria-hidden="true"></div>
+  <main class="df-page df-wizard-page">
+    <div class="df-step-head">
+      <div class="df-kicker">Step 3 of 3</div>
+      <h1>Present <span class="df-pill" id="prTitle">—</span></h1>
+      <p id="prSummary">Choose a presentation in step 1, or open one of yours below.</p>
+    </div>
+    <div class="df-step-grid" id="prMain" hidden>
+      <section class="df-panel-card">
+        <div class="df-preview-main" id="prStage" aria-label="Preview"></div>
+        <p class="df-hint" id="prCaption"></p>
+      </section>
+      <section class="df-panel-card df-present-actions">
+        <h2>Ready when you are</h2>
+        <a class="df-btn df-btn-primary df-btn-lg" id="presentBtn">🖥 Present on two screens</a>
+        <p class="df-hint">Your screen shows the presenter console — current and next slide, big notes, pace and time per section.
+          Click <b>Open audience screen</b> there and share that window (or move it to the projector and press <b>F</b>).</p>
+        <a class="df-btn df-btn-lg" id="playBtn">▶ Play</a>
+        <p class="df-hint">Keys: → ← navigate · <b>T</b> timer · <b>N</b> notes · <b>E</b> edit notes · <b>G</b> grid · <b>M</b> animations · <b>?</b> all shortcuts.</p>
+        <div id="exports" class="df-exports">
+          <h3>Take it with you</h3>
+          <a class="df-btn df-btn-sm" id="exStandalone" title="deckforge build — player + deck that run offline">⬇ Standalone HTML (.zip)</a>
+          <a class="df-btn df-btn-sm" id="exPptx" title="The original .pptx with your notes and times written in">⬇ .pptx with notes</a>
+          <button type="button" class="df-btn df-btn-sm" id="exMd">⬇ Notes (.md)</button>
+          <a class="df-btn df-btn-sm" id="exJson" title="deckforge parse — everything extracted from the .pptx">⬇ Extraction (.json)</a>
+        </div>
+      </section>
+    </div>
+
+    <div class="df-section-title" id="library"><h2>Your presentations</h2><span id="libCount"></span></div>
+    <div class="df-cards" id="libraryCards"></div>
+
+    <details class="df-tools-box" id="tools">
+      <summary><h2>Tools</h2><span>the command line, as buttons</span></summary>
+      <div class="df-tools" id="toolGrid">
+        <article class="df-tool"><h3>Regenerate the examples</h3><p>Rebuild the 10 example .pptx files and their decks.</p>
+          <code class="df-cli">deckforge examples</code><button type="button" class="df-btn df-btn-sm" data-tool="examples">Run</button></article>
+        <article class="df-tool"><h3>Regenerate the demo pages</h3><p>One page per look of the sample deck, plus the gallery.</p>
+          <code class="df-cli">deckforge demo</code><button type="button" class="df-btn df-btn-sm" data-tool="demo">Run</button></article>
+        <article class="df-tool"><h3>Acme brand images</h3><p>Regenerate the logos, cover and agenda bar.</p>
+          <code class="df-cli">deckforge brand</code><button type="button" class="df-btn df-btn-sm" data-tool="brand">Run</button></article>
+        <article class="df-tool"><h3>Check the original deck</h3><p>List files referenced by <code>deck/index.html</code> that are missing.</p>
+          <code class="df-cli">deckforge check</code><button type="button" class="df-btn df-btn-sm" data-tool="check">Check</button></article>
+        <article class="df-tool"><h3>Original deck's HTML demos</h3><p>The standalone apps of the deck's Theatre.</p>
+          <code class="df-cli">deckforge demos</code><button type="button" class="df-btn df-btn-sm" data-tool="demos">Show</button></article>
+        <article class="df-tool"><h3>Export the original deck</h3><p>Download <code>deck/</code> as a zip.</p>
+          <code class="df-cli">deckforge export</code><button type="button" class="df-btn df-btn-sm" data-tool="deckzip">Download zip</button></article>
+        <article class="df-tool"><h3>Looks &amp; recreate modes</h3><p>All styles you can import with, and their ids.</p>
+          <code class="df-cli">deckforge styles</code><button type="button" class="df-btn df-btn-sm" data-tool="styles">Show</button></article>
+      </div>
+      <div class="df-tool-output" id="toolOutput" hidden></div>
+    </details>
+
+    <div class="df-step-actions">
+      <a class="df-btn" id="backBtn">← Notes &amp; timing</a>
+      <span></span>
+      <a class="df-btn df-btn-lg" href="../index.html">Done — back home</a>
+    </div>
+  </main>
+  <script>window.DECKFORGE_CONFIG = { root: "../" };</script>
+  <script src="js/core.js"></script>
+  <script src="js/wizard.js"></script>
+  <script src="js/present.js"></script>
+</body>
+</html>

@@ -10,16 +10,16 @@ python-pptx parts) so these files do not depend on DeckForge's own authoring hel
 
 from __future__ import annotations
 
-import struct
 import uuid
-import zlib
 from pathlib import Path
 
 from lxml import etree
 from pptx import Presentation
 from pptx.opc.constants import RELATIONSHIP_TYPE as RT
 from pptx.oxml.ns import qn
-from pptx.util import Inches, Pt
+from pptx.util import Inches
+
+from pptx_factory import make_png as png
 
 A = "http://schemas.openxmlformats.org/drawingml/2006/main"
 P14 = "http://schemas.microsoft.com/office/powerpoint/2010/main"
@@ -48,15 +48,6 @@ SPEC = {
     "images": {4: 1, 5: 3},                # slide index -> number of pictures
     "image_sizes": [(320, 180), (240, 240), (240, 240), (240, 240)],
 }
-
-
-def png(width: int, height: int, rgb: tuple[int, int, int]) -> bytes:
-    def chunk(tag: bytes, data: bytes) -> bytes:
-        return struct.pack(">I", len(data)) + tag + data + struct.pack(">I", zlib.crc32(tag + data) & 0xFFFFFFFF)
-
-    raw = b"".join(b"\x00" + bytes(rgb) * width for _ in range(height))
-    return (b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", width, height, 8, 2, 0, 0, 0))
-            + chunk(b"IDAT", zlib.compress(raw)) + chunk(b"IEND", b""))
 
 
 def _edit_theme(prs: Presentation) -> None:

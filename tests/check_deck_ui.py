@@ -9,10 +9,11 @@
 For every deck it verifies in Chromium (Playwright):
 
 * rendering — each slide renders with a layout and a look, text fits its canvas, images load;
+* transitions — the previous slide fades out while the new one's elements arrive one by one;
 * keyboard navigation — →/Space/PageDown/←/PageUp/Home/End, "N + Enter" jumps, URL hash;
-* notes — every slide has notes, the drawer shows them, E edits, Ctrl/Cmd+S saves, the
-  edit survives a reload, ↺ Revert restores the original; the presenter console shows them;
-* overview grid, help overlay, presenter console and notes editor pages;
+* notes — every slide has notes, the drawer shows them, E edits and the edit autosaves,
+  survives a reload, and ↺ Revert restores the original; the presenter console shows them;
+* overview grid, help overlay, presenter console, the three wizard pages and the homepage;
 * console — no console errors, page errors or failed requests.
 
 Exit status 0 when every check passes, 1 otherwise.
@@ -40,8 +41,8 @@ from deckforge.ingest import ingest  # noqa: E402
 from deckforge.styling import LOOK_IDS  # noqa: E402
 
 QUICK_EXAMPLES = ["examples/quarterly-business-review", "examples/all-teach-all-learn"]
-# Expected when the homepage is opened from file:// before anything was imported: the
-# optional library/index.js does not exist yet (the server creates it).
+# Expected when pages are opened from file:// before anything was imported: the optional
+# library/index.js (previous presentations) does not exist yet — the server creates it.
 OPTIONAL_OFFLINE = ("library/index.js",)
 
 
@@ -85,12 +86,13 @@ class Console:
 # --- checks ---------------------------------------------------------------------------
 
 
-def check_player(ctx, rep: Report, base: str, deck_path: str, label: str, shots: Path | None, server: bool) -> None:
+def check_player(ctx, rep: Report, base: str, deck_path: str, label: str, shots: Path | None, server: bool,
+                 bundle: bool = False) -> None:
     print(f"\n▶ {label}: player", flush=True)
     page = ctx.new_page()
     con = Console(page)
     try:
-        _check_player(ctx, rep, page, con, base, deck_path, label, shots, server)
+        _check_player(ctx, rep, page, con, base, deck_path, label, shots, server, bundle)
     except PlaywrightError as exc:
         errors = con.take()
         rep.check(f"{label}: player checks ran to completion", False,
@@ -100,7 +102,8 @@ def check_player(ctx, rep: Report, base: str, deck_path: str, label: str, shots:
             page.close()
 
 
-def _check_player(ctx, rep: Report, page, con, base: str, deck_path: str, label: str, shots: Path | None, server: bool) -> None:
+def _check_player(ctx, rep: Report, page, con, base: str, deck_path: str, label: str, shots: Path | None, server: bool,
+                  bundle: bool) -> None:
     page.goto(f"{base}app/player.html?deck={deck_path}")
     counter = page.locator("#dfCounter")
     page.wait_for_function("document.querySelector('#dfCounter').textContent.includes('/') && !document.querySelector('#dfCounter').textContent.startsWith('–')", timeout=15000)
@@ -111,6 +114,7 @@ def _check_player(ctx, rep: Report, page, con, base: str, deck_path: str, label:
 
     problems = {"render": [], "overflow": [], "images": [], "notes": [], "nav": []}
     looks = []
+    transitions_ok = False
     for i in range(total):
         try:
             page.wait_for_function(f"document.querySelector('#dfCounter').textContent.trim() === '{i + 1} / {total}'", timeout=4000)
@@ -119,7 +123,7 @@ def _check_player(ctx, rep: Report, page, con, base: str, deck_path: str, label:
         if not page.url.endswith(f"#{i + 1}"):
             problems["nav"].append(f"slide {i + 1}: hash {page.url.rsplit('#', 1)[-1]}")
         info = page.evaluate("""() => {
-            const slide = document.querySelector('#dfStage .df-slide');
+            const slide = document.querySelector('#dfStage .df-slide.is-current');
             if (!slide) return null;
             const inner = slide.querySelector('.df-slide-inner');
             const imgs = [...slide.querySelectorAll('img')];
@@ -146,12 +150,22 @@ def _check_player(ctx, rep: Report, page, con, base: str, deck_path: str, label:
             page.screenshot(path=str(shots / f"{label}-{i + 1:02d}.png"))
         if i < total - 1:
             page.keyboard.press(["ArrowRight", "Space", "PageDown"][i % 3])
+            if i == 0:  # the first transition: cross-fade + staggered entrance
+                stagger = page.evaluate("""() => {
+                    const entering = document.querySelector('#dfStage .df-slide.df-enter');
+                    if (!entering) return null;
+                    return new Set([...entering.querySelectorAll('.df-anim')].map(el => getComputedStyle(el).animationDelay)).size;
+                }""")
+                transitions_ok = stagger is not None and stagger >= 2
+            page.wait_for_function("document.querySelectorAll('#dfStage .df-slide').length === 1", timeout=4000)
     rep.check(f"{label}: every slide renders with a layout and a look", not problems["render"], "; ".join(problems["render"][:3]))
     rep.check(f"{label}: text fits every slide canvas", not problems["overflow"], "; ".join(problems["overflow"][:3]))
     rep.check(f"{label}: every image loads", not problems["images"], "; ".join(problems["images"][:3]))
     rep.check(f"{label}: every slide has speaker notes", not problems["notes"], ", ".join(problems["notes"][:5]))
     rep.check(f"{label}: → / Space / PageDown walk every slide (counter + #hash)", not problems["nav"], "; ".join(problems["nav"][:3]))
     rep.check(f"{label}: every look is a sample-deck look or the template", set(looks) <= set(LOOK_IDS) | {"pptx"}, str(set(looks)))
+    if total > 1:
+        rep.check(f"{label}: slide transition staggers the elements", transitions_ok)
 
     def at(n: int) -> bool:
         try:
@@ -188,20 +202,20 @@ def _check_player(ctx, rep: Report, page, con, base: str, deck_path: str, label:
     rep.check(f"{label}: help overlay (?) opens and Esc closes it",
               help_open and "is-open" not in (page.locator("#dfHelp").get_attribute("class") or ""))
 
-    # --- notes: edit, save, persist, revert
+    # --- notes: edit (autosaves), persist, revert
     page.keyboard.press("e")
     ta = page.locator("#dfNotesBody textarea")
     edited = f"UI check note {int(time.time())}"
     saved = False
     if ta.count():
         ta.fill(edited)
-        ta.press("Control+s")
         try:
-            page.wait_for_selector("#dfNotesBody textarea", state="detached", timeout=5000)
-            saved = edited in page.locator("#dfNotesBody").inner_text()
+            page.wait_for_function("(document.querySelector('[data-n-state]') || {}).dataset?.state === 'saved'", timeout=6000)
+            saved = True
         except PlaywrightError:
             saved = False
-    rep.check(f"{label}: E edits notes and Ctrl+S saves them", saved)
+        ta.press("Escape")
+    rep.check(f"{label}: E edits notes and they autosave", saved)
     page.reload()
     at(target)
     persisted = edited in page.locator("#dfNotesBody").inner_text()
@@ -225,7 +239,7 @@ def _check_player(ctx, rep: Report, page, con, base: str, deck_path: str, label:
 
     # presenter console and notes editor
     page = ctx.new_page()
-    con = Console(page)
+    con = Console(page, allow=() if server else OPTIONAL_OFFLINE)
     page.goto(f"{base}app/presenter.html?deck={deck_path}&start=2")
     page.wait_for_function("document.querySelector('#pcCounter').textContent.includes('/')", timeout=15000)
     page.locator("#pcCalloutSkip").click()
@@ -242,9 +256,18 @@ def _check_player(ctx, rep: Report, page, con, base: str, deck_path: str, label:
         pass
     boxes = page.locator(".df-ne-text")
     filled = page.evaluate("[...document.querySelectorAll('.df-ne-text')].filter(t => t.value.trim()).length")
-    rep.check(f"{label}: notes editor lists every slide with notes", boxes.count() == total and filled == total, f"{filled}/{boxes.count()}")
+    rep.check(f"{label}: step 2 lists every slide with notes and minutes",
+              boxes.count() == total and filled == total and page.locator(".df-ne-time").count() == total, f"{filled}/{boxes.count()}")
+    page.goto(f"{base}app/present.html?deck={deck_path}")
+    page.wait_for_selector("#prStage .df-slide", timeout=15000)
+    rep.check(f"{label}: step 3 shows the deck and the ways to present",
+              page.locator("#presentBtn").get_attribute("href") is not None and page.locator("#prTitle").inner_text() != "—")
+    page.goto(f"{base}app/import.html?deck={deck_path}")
+    page.wait_for_selector("#stylePreview .df-slide", timeout=15000)
+    if not bundle:  # a standalone bundle has no samples or library to pick from
+        rep.check(f"{label}: step 1 preselects the deck", page.locator(".df-sample.is-on").count() == 1)
     errors = con.take()
-    rep.check(f"{label}: no console errors in the notes editor", not errors, "; ".join(errors[:3]))
+    rep.check(f"{label}: no console errors in the wizard pages", not errors, "; ".join(errors[:3]))
     page.close()
 
 
@@ -299,7 +322,8 @@ def check_homepage(ctx, rep: Report, base: str, server: bool, shots: Path | None
         page = ctx.new_page()
         con = Console(page, allow=() if server else OPTIONAL_OFFLINE)
         page.goto(base + "index.html")
-        page.wait_for_selector("#exampleCards .df-card", timeout=15000)
+        page.wait_for_selector("#exampleStrip .df-example-card", timeout=15000)
+        page.wait_for_selector("#heroStage .df-slide", timeout=15000)
         looks.append(page.locator("html").get_attribute("data-theme"))
         errors = con.take()
         if shots and len(looks) == 1:
@@ -359,7 +383,8 @@ def main(argv: list[str] | None = None) -> int:
                         check_player(ctx, rep, base, item["path"], "synthetic", args.screenshots, True)
                     else:
                         bundle = ingest(src, tmp / "bundle", theme="journey")
-                        check_player(ctx, rep, bundle.out_dir.as_uri() + "/", "deck", "synthetic", args.screenshots, False)
+                        check_player(ctx, rep, bundle.out_dir.as_uri() + "/", "deck", "synthetic", args.screenshots, False,
+                                     bundle=True)
                 for path in decks:
                     if server and path.startswith("examples/"):
                         # Check a copy in the temporary library so saving notes never

@@ -16,7 +16,7 @@ from pathlib import Path
 
 from .paths import app_dir
 
-_APP_FILES = ("player.html", "presenter.html", "notes.html", "css", "js", "assets")
+_APP_FILES = ("player.html", "presenter.html", "import.html", "notes.html", "present.html", "css", "js", "assets")
 
 _INDEX = """<!DOCTYPE html>
 <html lang="en">
@@ -46,7 +46,13 @@ def export_standalone(deck_dir: str | Path, dest: str | Path, title: str = "Pres
         else:
             shutil.copy2(src, dest / "app" / name)
     shutil.copytree(deck_dir, dest / "deck", ignore=shutil.ignore_patterns("source.pptx", ".*"))
-    # The index of the menu is not part of a standalone copy; the player's brand link stays harmless.
+    # Empty sample/library indexes keep the wizard pages quiet (nothing to list in a bundle).
+    for folder in ("examples", "library"):
+        (dest / folder).mkdir()
+        (dest / folder / "index.js").write_text(
+            f"window.DECKFORGE_INDEX = window.DECKFORGE_INDEX || {{}};\nwindow.DECKFORGE_INDEX[\"{folder}\"] = [];\n",
+            encoding="utf-8",
+        )
     safe = title.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace('"', "&quot;")
     (dest / "index.html").write_text(_INDEX.format(title=safe), encoding="utf-8")
     return dest

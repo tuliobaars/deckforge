@@ -24,6 +24,8 @@ websites cannot drive the local server)::
     GET    /api/tools/demos                   (= deckforge demos)
     GET    /api/tools/deck.zip                (= deckforge export)
     PUT    /api/decks/<library|examples>/<id>/notes          {"updates": {index: text|null}}
+    PUT    /api/decks/<library|examples>/<id>/times          {"updates": {index: minutes|null}}
+    PATCH  /api/decks/<library|examples>/<id>/settings       {"theme", "title", "notes", "max_minutes", "section_budgets"}
     POST   /api/decks/<library|examples>/<id>/notes/suggest  {"index": n} -> generated notes
     GET    /api/decks/<library|examples>/<id>/notes.md       all notes as Markdown
     GET    /api/decks/<library|examples>/<id>/with-notes.pptx  original .pptx + current notes
@@ -177,6 +179,17 @@ class DeckRequestHandler(SimpleHTTPRequestHandler):
             if not isinstance(body, dict) or not isinstance(body.get("updates"), dict):
                 raise LibraryError('Expected {"updates": {index: text}}')
             return self._send_json({"ok": True, "slides": lib.set_notes(deck_id, body["updates"])})
+        if rest == ["times"] and method == "PUT":
+            body = self._read_json()
+            if not isinstance(body, dict) or not isinstance(body.get("updates"), dict):
+                raise LibraryError('Expected {"updates": {index: minutes}}')
+            return self._send_json({"ok": True, **lib.set_times(deck_id, body["updates"])})
+        if rest == ["settings"] and method == "PATCH":
+            settings = self._read_json()
+            if not isinstance(settings, dict):
+                raise LibraryError("Expected a JSON object")
+            summary = lib.update(deck_id, **settings)
+            return self._send_json({"ok": True, "presentation": summary, **lib._timing(lib.get(deck_id))})
         if rest == ["notes", "suggest"] and method == "POST":
             body = self._read_json()
             index = body.get("index") if isinstance(body, dict) else None

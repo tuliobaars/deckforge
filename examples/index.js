@@ -55,7 +55,14 @@ window.DECKFORGE_INDEX["examples"] = [
     "folHlink": "#800080"
    },
    "major_font": "Aptos Display",
-   "minor_font": "Aptos"
+   "minor_font": "Aptos",
+   "background": "#FFFFFF",
+   "dark": false,
+   "title_color": "#000000",
+   "body_color": "#000000",
+   "title_font": "Aptos Display",
+   "body_font": "Aptos",
+   "logo": null
   },
   "cover": {
    "index": 0,
@@ -74,13 +81,14 @@ window.DECKFORGE_INDEX["examples"] = [
    "source_notes": "00:00 – 01:00 · Pure Acme Corp DeckForge Cover. Starts inside the exact DeckForge.pptx cover. Introduce yourself (Ana Lima) and press T to start the 45-minute clock. Every demo in this deck is a standalone HTML file (or screenshot) that opens instantly in the Theatre — no servers needed.",
    "original_notes": "00:00 – 01:00 · Pure Acme Corp DeckForge Cover. Starts inside the exact DeckForge.pptx cover. Introduce yourself (Ana Lima) and press T to start the 45-minute clock. Every demo in this deck is a standalone HTML file (or screenshot) that opens instantly in the Theatre — no servers needed.",
    "time_marker": 1.0,
+   "background": null,
    "look": "acme-cover",
    "notes_auto": false,
    "time_suggested": 1.0,
    "time_source": "marker"
   },
   "source_filename": "all-teach-all-learn.pptx",
-  "added_at": "2026-12-04T19:05:42+00:00",
+  "added_at": "2026-12-04T22:44:48+00:00",
   "last_opened_at": null
  },
  {
@@ -133,7 +141,14 @@ window.DECKFORGE_INDEX["examples"] = [
     "folHlink": "#800080"
    },
    "major_font": "Georgia",
-   "minor_font": "Segoe UI"
+   "minor_font": "Segoe UI",
+   "background": "#FFFFFF",
+   "dark": false,
+   "title_color": "#000000",
+   "body_color": "#000000",
+   "title_font": "Georgia",
+   "body_font": "Segoe UI",
+   "logo": null
   },
   "cover": {
    "index": 0,
@@ -152,13 +167,14 @@ window.DECKFORGE_INDEX["examples"] = [
    "source_notes": "Welcome. Frame the quarter in one sentence: adoption is up, cost per study is down.",
    "original_notes": "Welcome. Frame the quarter in one sentence: adoption is up, cost per study is down.",
    "time_marker": 1.0,
+   "background": null,
    "look": "acme-cover",
    "notes_auto": false,
    "time_suggested": 1.0,
    "time_source": "marker"
   },
   "source_filename": "quarterly-business-review.pptx",
-  "added_at": "2026-12-04T19:05:43+00:00",
+  "added_at": "2026-12-04T22:44:49+00:00",
   "last_opened_at": null
  },
  {
@@ -216,7 +232,14 @@ window.DECKFORGE_INDEX["examples"] = [
     "folHlink": "#800080"
    },
    "major_font": "Source Sans Pro",
-   "minor_font": "Source Sans Pro"
+   "minor_font": "Source Sans Pro",
+   "background": "#FFFFFF",
+   "dark": false,
+   "title_color": "#000000",
+   "body_color": "#000000",
+   "title_font": "Source Sans Pro",
+   "body_font": "Source Sans Pro",
+   "logo": null
   },
   "cover": {
    "index": 0,
@@ -235,13 +258,14 @@ window.DECKFORGE_INDEX["examples"] = [
    "source_notes": "Ask who has worked with SDTM before — adapt depth accordingly.",
    "original_notes": "Ask who has worked with SDTM before — adapt depth accordingly.",
    "time_marker": 1.0,
+   "background": null,
    "look": "neue-bridge",
    "notes_auto": false,
    "time_suggested": 1.0,
    "time_source": "marker"
   },
   "source_filename": "clinical-data-standards-101.pptx",
-  "added_at": "2026-12-04T19:05:43+00:00",
+  "added_at": "2026-12-04T22:44:49+00:00",
   "last_opened_at": null
  },
  {
@@ -294,7 +318,14 @@ window.DECKFORGE_INDEX["examples"] = [
     "folHlink": "#800080"
    },
    "major_font": "Inter",
-   "minor_font": "Inter"
+   "minor_font": "Inter",
+   "background": "#FFFFFF",
+   "dark": false,
+   "title_color": "#000000",
+   "body_color": "#000000",
+   "title_font": "Inter",
+   "body_font": "Inter",
+   "logo": null
   },
   "cover": {
    "index": 0,
@@ -313,13 +344,14 @@ window.DECKFORGE_INDEX["examples"] = [
    "source_notes": "Open with the airplane-mode demo story.",
    "original_notes": "Open with the airplane-mode demo story.",
    "time_marker": 1.0,
+   "background": null,
    "look": "lumen-quant",
    "notes_auto": false,
    "time_suggested": 1.0,
    "time_source": "marker"
   },
   "source_filename": "offline-first-field-notes.pptx",
-  "added_at": "2026-12-04T19:05:43+00:00",
+  "added_at": "2026-12-04T22:44:50+00:00",
   "last_opened_at": null
  },
  {
@@ -372,7 +404,14 @@ window.DECKFORGE_INDEX["examples"] = [
     "folHlink": "#800080"
    },
    "major_font": "Calibri",
-   "minor_font": "Calibri"
+   "minor_font": "Calibri",
+   "background": "#FFFFFF",
+   "dark": false,
+   "title_color": "#000000",
+   "body_color": "#000000",
+   "title_font": "Calibri",
+   "body_font": "Calibri",
+   "logo": null
   },
   "cover": {
    "index": 0,
@@ -391,13 +430,14 @@ window.DECKFORGE_INDEX["examples"] = [
    "source_notes": "Thank the launch squad by name before starting.",
    "original_notes": "Thank the launch squad by name before starting.",
    "time_marker": 1.0,
+   "background": null,
    "look": "lumen-day",
    "notes_auto": false,
    "time_suggested": 1.0,
    "time_source": "marker"
   },
   "source_filename": "launching-lumen-notes.pptx",
-  "added_at": "2026-12-04T19:05:44+00:00",
+  "added_at": "2026-12-04T22:44:50+00:00",
   "last_opened_at": null
  },
  {
@@ -450,7 +490,14 @@ window.DECKFORGE_INDEX["examples"] = [
     "folHlink": "#800080"
    },
    "major_font": "Calibri",
-   "minor_font": "Calibri"
+   "minor_font": "Calibri",
+   "background": "#FFFFFF",
+   "dark": false,
+   "title_color": "#000000",
+   "body_color": "#000000",
+   "title_font": "Calibri",
+   "body_font": "Calibri",
+   "logo": null
   },
   "cover": {
    "index": 0,
@@ -469,13 +516,14 @@ window.DECKFORGE_INDEX["examples"] = [
    "source_notes": "",
    "original_notes": "",
    "time_marker": null,
+   "background": null,
    "look": "neue-dark",
    "notes_auto": true,
    "time_suggested": 1.0,
    "time_source": "suggested"
   },
   "source_filename": "sprint-42-review.pptx",
-  "added_at": "2026-12-04T19:05:44+00:00",
+  "added_at": "2026-12-04T22:44:50+00:00",
   "last_opened_at": null
  },
  {
@@ -528,7 +576,14 @@ window.DECKFORGE_INDEX["examples"] = [
     "folHlink": "#800080"
    },
    "major_font": "Calibri",
-   "minor_font": "Calibri"
+   "minor_font": "Calibri",
+   "background": "#FFFFFF",
+   "dark": false,
+   "title_color": "#000000",
+   "body_color": "#000000",
+   "title_font": "Calibri",
+   "body_font": "Calibri",
+   "logo": null
   },
   "cover": {
    "index": 0,
@@ -547,13 +602,14 @@ window.DECKFORGE_INDEX["examples"] = [
    "source_notes": "",
    "original_notes": "",
    "time_marker": null,
+   "background": null,
    "look": "lumen-polyglot",
    "notes_auto": true,
    "time_suggested": 1.0,
    "time_source": "scaled"
   },
   "source_filename": "user-research-findings.pptx",
-  "added_at": "2026-12-04T19:05:44+00:00",
+  "added_at": "2026-12-04T22:44:50+00:00",
   "last_opened_at": null
  },
  {
@@ -606,7 +662,20 @@ window.DECKFORGE_INDEX["examples"] = [
     "folHlink": "#800080"
    },
    "major_font": "Georgia",
-   "minor_font": "Verdana"
+   "minor_font": "Verdana",
+   "background": "#FFFFFF",
+   "dark": false,
+   "title_color": "#000000",
+   "body_color": "#000000",
+   "title_font": "Georgia",
+   "body_font": "Verdana",
+   "logo": {
+    "src": "images/template-logo.png",
+    "left": 0.72,
+    "top": 0.04,
+    "width": 0.1747,
+    "height": 0.06
+   }
   },
   "cover": {
    "index": 0,
@@ -625,13 +694,14 @@ window.DECKFORGE_INDEX["examples"] = [
    "source_notes": "",
    "original_notes": "",
    "time_marker": null,
+   "background": null,
    "look": "pptx",
    "notes_auto": true,
    "time_suggested": 1.0,
    "time_source": "suggested"
   },
   "source_filename": "onboarding-week-one.pptx",
-  "added_at": "2026-12-04T19:05:44+00:00",
+  "added_at": "2026-12-04T22:44:51+00:00",
   "last_opened_at": null
  },
  {
@@ -684,7 +754,14 @@ window.DECKFORGE_INDEX["examples"] = [
     "folHlink": "#800080"
    },
    "major_font": "Calibri",
-   "minor_font": "Calibri"
+   "minor_font": "Calibri",
+   "background": "#FFFFFF",
+   "dark": false,
+   "title_color": "#000000",
+   "body_color": "#000000",
+   "title_font": "Calibri",
+   "body_font": "Calibri",
+   "logo": null
   },
   "cover": {
    "index": 0,
@@ -703,13 +780,14 @@ window.DECKFORGE_INDEX["examples"] = [
    "source_notes": "Check everyone has the notebook open.",
    "original_notes": "Check everyone has the notebook open.",
    "time_marker": 2.0,
+   "background": null,
    "look": "neue-emerald",
    "notes_auto": false,
    "time_suggested": 1.0,
    "time_source": "marker"
   },
   "source_filename": "survival-analysis-workshop.pptx",
-  "added_at": "2026-12-04T19:05:44+00:00",
+  "added_at": "2026-12-04T22:44:51+00:00",
   "last_opened_at": null
  },
  {
@@ -757,7 +835,14 @@ window.DECKFORGE_INDEX["examples"] = [
     "folHlink": "#800080"
    },
    "major_font": "Calibri",
-   "minor_font": "Calibri"
+   "minor_font": "Calibri",
+   "background": "#FFFFFF",
+   "dark": false,
+   "title_color": "#000000",
+   "body_color": "#000000",
+   "title_font": "Calibri",
+   "body_font": "Calibri",
+   "logo": null
   },
   "cover": {
    "index": 0,
@@ -776,13 +861,14 @@ window.DECKFORGE_INDEX["examples"] = [
    "source_notes": "Old notes that will be rewritten.",
    "original_notes": "Old notes that will be rewritten.",
    "time_marker": 5.0,
+   "background": null,
    "look": "stage-amber",
    "notes_auto": true,
    "time_suggested": 1.0,
    "time_source": "scaled"
   },
   "source_filename": "town-hall-2026.pptx",
-  "added_at": "2026-12-04T19:05:45+00:00",
+  "added_at": "2026-12-04T22:44:51+00:00",
   "last_opened_at": null
  }
 ];

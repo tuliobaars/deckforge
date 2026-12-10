@@ -23,7 +23,14 @@
    "folHlink": "#800080"
   },
   "major_font": "Inter",
-  "minor_font": "Inter"
+  "minor_font": "Inter",
+  "background": "#FFFFFF",
+  "dark": false,
+  "title_color": "#000000",
+  "body_color": "#000000",
+  "title_font": "Inter",
+  "body_font": "Inter",
+  "logo": null
  },
  "source": {
   "filename": "offline-first-field-notes.pptx",
@@ -75,6 +82,7 @@
    "source_notes": "Open with the airplane-mode demo story.",
    "original_notes": "Open with the airplane-mode demo story.",
    "time_marker": 1.0,
+   "background": null,
    "look": "lumen-quant",
    "notes_auto": false,
    "time_suggested": 1.0,
@@ -110,6 +118,7 @@
    "source_notes": "Pause after 'no server'.",
    "original_notes": "Pause after 'no server'.",
    "time_marker": 2.0,
+   "background": null,
    "look": "lumen-quant",
    "notes_auto": false,
    "time_suggested": 2.0,
@@ -156,6 +165,7 @@
    "source_notes": "Show that the OCR model is inside the HTML file.",
    "original_notes": "Show that the OCR model is inside the HTML file.",
    "time_marker": 3.0,
+   "background": null,
    "look": "lumen-quant",
    "notes_auto": false,
    "time_suggested": 1.75,
@@ -195,6 +205,7 @@
    "source_notes": "Mention the 7.8 MB file size.",
    "original_notes": "Mention the 7.8 MB file size.",
    "time_marker": 2.0,
+   "background": null,
    "look": "lumen-quant",
    "notes_auto": false,
    "time_suggested": 1.75,
@@ -234,6 +245,7 @@
    "source_notes": "Both reuse the same IRT engine.",
    "original_notes": "Both reuse the same IRT engine.",
    "time_marker": 2.0,
+   "background": null,
    "look": "lumen-quant",
    "notes_auto": false,
    "time_suggested": 1.5,
@@ -310,6 +322,7 @@
    "source_notes": "Invite questions on the size budget.",
    "original_notes": "Invite questions on the size budget.",
    "time_marker": 2.0,
+   "background": null,
    "look": "lumen-quant",
    "notes_auto": false,
    "time_suggested": 2.0,
@@ -332,6 +345,7 @@
    "source_notes": "End on the one-line takeaway.",
    "original_notes": "End on the one-line takeaway.",
    "time_marker": 1.0,
+   "background": null,
    "look": "lumen-quant",
    "notes_auto": false,
    "time_suggested": 1.0,
@@ -348,7 +362,7 @@
  "duration_min": 13.0,
  "library": {
   "source_filename": "offline-first-field-notes.pptx",
-  "added_at": "2026-12-04T19:05:43+00:00",
+  "added_at": "2026-12-04T22:44:50+00:00",
   "last_opened_at": null
  }
 }
