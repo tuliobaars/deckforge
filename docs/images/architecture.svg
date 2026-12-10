@@ -1,0 +1,159 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 640" width="1200" height="640" font-family="Inter, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif">
+  <defs>
+    <radialGradient id="bg" cx="0.74" cy="0.06" r="1.1">
+      <stop offset="0" stop-color="#221d38"/>
+      <stop offset="0.6" stop-color="#0b0d13"/>
+    </radialGradient>
+    <linearGradient id="logo" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fbbf24"/>
+      <stop offset="1" stop-color="#f97316"/>
+    </linearGradient>
+    <marker id="arrowAmber" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#fbbf24"/>
+    </marker>
+    <marker id="arrowIndigo" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#818cf8"/>
+    </marker>
+    <marker id="arrowTeal" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#2dd4bf"/>
+    </marker>
+    <style>
+      .title { font-size: 26px; font-weight: 800; fill: #eef0f6; letter-spacing: -0.02em; }
+      .sub { font-size: 13.5px; fill: #9aa3b8; }
+      .panel-title { font-size: 13.5px; font-weight: 800; letter-spacing: 0.07em; text-transform: uppercase; }
+      .card { fill: #141824; stroke: rgba(255,255,255,0.10); stroke-width: 1; }
+      .h { font-size: 14px; font-weight: 750; fill: #eef0f6; }
+      .t { font-size: 11.8px; fill: #b8bfd0; }
+      .f { font-size: 10.5px; fill: #7d869b; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+      .num { font-size: 12.5px; font-weight: 800; fill: #1a1206; }
+      .lab { font-size: 11.5px; font-weight: 700; fill: #fbbf24; }
+      .labg { font-size: 11px; font-weight: 600; fill: #9aa3b8; }
+      .flowAmber { stroke: #fbbf24; stroke-width: 2.1; fill: none; }
+      .flowIndigo { stroke: #818cf8; stroke-width: 2.1; fill: none; }
+      .flowTeal { stroke: #2dd4bf; stroke-width: 2.1; fill: none; }
+      .sync { stroke: #818cf8; stroke-width: 1.6; fill: none; stroke-dasharray: 5 4; }
+    </style>
+  </defs>
+
+  <rect width="1200" height="640" fill="url(#bg)"/>
+
+  <!-- Header -->
+  <rect x="30" y="24" width="38" height="38" rx="10" fill="url(#logo)"/>
+  <rect x="39" y="33" width="20" height="14" rx="2.5" fill="none" stroke="#1a1206" stroke-width="2.4"/>
+  <path d="M44 52 h10" stroke="#1a1206" stroke-width="2.4" stroke-linecap="round"/>
+  <text x="80" y="45" class="title">How DeckForge works</text>
+  <text x="80" y="66" class="sub">Pure Python parses PowerPoint templates, writes speaker notes &amp; budgets timing  ·  plain HTML/CSS/JS plays and presents</text>
+
+  <!-- Column 1: Source Decks -->
+  <rect x="30" y="102" width="210" height="398" rx="18" fill="rgba(255,255,255,0.03)" stroke="rgba(255,255,255,0.10)"/>
+  <text x="48" y="130" class="panel-title" fill="#cfd5e4">Slide Inputs</text>
+
+  <rect x="46" y="150" width="178" height="92" rx="11" class="card"/>
+  <text x="58" y="176" class="h">.pptx Deck</text>
+  <text x="58" y="196" class="t">master colours, fonts,</text>
+  <text x="58" y="213" class="t">logo, tables, pictures,</text>
+  <text x="58" y="230" class="t">sections &amp; notes</text>
+
+  <rect x="46" y="258" width="178" height="84" rx="11" class="card"/>
+  <text x="58" y="284" class="h">10 Built-in Samples</text>
+  <text x="58" y="304" class="t">explore all 18 visual</text>
+  <text x="58" y="321" class="t">languages right away</text>
+  <text x="58" y="336" class="f">examples/ · deck/</text>
+
+  <rect x="46" y="358" width="178" height="122" rx="11" fill="rgba(251,191,36,0.07)" stroke="#fbbf24" stroke-opacity="0.45"/>
+  <text x="58" y="384" class="h">5 Recreation Modes</text>
+  <text x="58" y="404" class="t">• Keep my template</text>
+  <text x="58" y="421" class="t">• Match closest look</text>
+  <text x="58" y="438" class="t">• Acme template</text>
+  <text x="58" y="455" class="t">• Journey (per slide)</text>
+  <text x="58" y="472" class="t">• Any of 18 looks</text>
+
+  <!-- Column 2: Python Engine -->
+  <rect x="282" y="102" width="404" height="398" rx="18" fill="rgba(251,191,36,0.06)" stroke="#fbbf24" stroke-opacity="0.55"/>
+  <text x="304" y="130" class="panel-title" fill="#fcd34d">Pure Python Pipeline  ·  deckforge/</text>
+
+  <g>
+    <rect x="302" y="148" width="364" height="72" rx="12" class="card"/>
+    <circle cx="326" cy="184" r="13" fill="#fbbf24"/><text x="326" y="188.5" class="num" text-anchor="middle">1</text>
+    <text x="348" y="172" class="h">Parse PowerPoint</text>
+    <text x="348" y="190" class="t">master palette, logo, tables, media &amp; notes</text>
+    <text x="348" y="208" class="f">pptx_parser.py  (python-pptx · lxml · Pillow)</text>
+  </g>
+
+  <g>
+    <rect x="302" y="232" width="364" height="72" rx="12" class="card"/>
+    <circle cx="326" cy="268" r="13" fill="#fbbf24"/><text x="326" y="272.5" class="num" text-anchor="middle">2</text>
+    <text x="348" y="256" class="h">AutoNotes &amp; Timing</text>
+    <text x="348" y="274" class="t">18-concept thesaurus, callbacks &amp; time budgets</text>
+    <text x="348" y="292" class="f">styling.py · data/thesaurus.json</text>
+  </g>
+
+  <g>
+    <rect x="302" y="316" width="364" height="72" rx="12" class="card"/>
+    <circle cx="326" cy="352" r="13" fill="#fbbf24"/><text x="326" y="356.5" class="num" text-anchor="middle">3</text>
+    <text x="348" y="340" class="h">Validate &amp; Build Bundle</text>
+    <text x="348" y="358" class="t">schema check → deck.json, deck.js, theme.css</text>
+    <text x="348" y="376" class="f">ingest.py · builder.py · deck.schema.json</text>
+  </g>
+
+  <g>
+    <rect x="302" y="400" width="364" height="80" rx="12" class="card"/>
+    <circle cx="326" cy="440" r="13" fill="#818cf8"/><text x="326" y="444.5" class="num" text-anchor="middle">4</text>
+    <text x="348" y="424" class="h">Local Library Server</text>
+    <text x="348" y="442" class="t">autosaves notes, minutes, looks &amp; exports</text>
+    <text x="348" y="460" class="f">server.py · library.py · export.py · cli.py</text>
+  </g>
+
+  <path d="M484 220 v12" class="flowAmber" marker-end="url(#arrowAmber)"/>
+  <path d="M484 304 v12" class="flowAmber" marker-end="url(#arrowAmber)"/>
+  <path d="M484 388 v12" class="flowAmber" marker-end="url(#arrowAmber)"/>
+
+  <!-- Column 3: Living HTML Front End -->
+  <rect x="772" y="102" width="398" height="398" rx="18" fill="rgba(129,140,248,0.07)" stroke="#818cf8" stroke-opacity="0.55"/>
+  <text x="794" y="130" class="panel-title" fill="#a5b4fc">Living HTML Front End  ·  app/</text>
+
+  <rect x="792" y="148" width="358" height="96" rx="12" class="card"/>
+  <text x="808" y="174" class="h">3-Step Wizard &amp; Tutorial</text>
+  <text x="808" y="193" class="t">① Import  →  ② Notes &amp; timing  →  ③ Present</text>
+  <text x="808" y="211" class="t">live previews, autosave &amp; spotlight tutorial</text>
+  <text x="808" y="230" class="f">import.html · notes.html · present.html</text>
+
+  <rect x="792" y="258" width="358" height="104" rx="12" class="card"/>
+  <text x="808" y="284" class="h">Living Slide Player</text>
+  <text x="808" y="303" class="t">colour-morph crossfades &amp; staggered reveals,</text>
+  <text x="808" y="321" class="t">section grid (G), timer (T), 18 looks (V)</text>
+  <text x="808" y="348" class="f">app/player.html · app/js/player.js</text>
+
+  <rect x="792" y="376" width="358" height="104" rx="12" fill="rgba(129,140,248,0.08)" stroke="#818cf8" stroke-opacity="0.55"/>
+  <text x="808" y="402" class="h">Dual-Screen Presenter Console</text>
+  <text x="808" y="421" class="t">current + next slide, large editable notes (E),</text>
+  <text x="808" y="439" class="t">pace &amp; section budgets, audience blanking (B)</text>
+  <text x="808" y="466" class="f">app/presenter.html · live two-window sync</text>
+
+  <!-- Sync arrow between Player & Presenter -->
+  <path d="M971 362 v14" class="sync"/>
+
+  <!-- Inter-column arrows -->
+  <path d="M240 260 H282" class="flowAmber" marker-end="url(#arrowAmber)"/>
+  <path d="M686 270 H772" class="flowAmber" marker-end="url(#arrowAmber)"/>
+  <text x="729" y="256" class="lab" text-anchor="middle">deck.json</text>
+  <text x="729" y="288" class="labg" text-anchor="middle">+ theme.css</text>
+
+  <!-- Bottom Export Bar -->
+  <rect x="30" y="538" width="1140" height="80" rx="18" fill="rgba(45,212,191,0.08)" stroke="#2dd4bf" stroke-opacity="0.6"/>
+  <text x="52" y="566" class="panel-title" fill="#5eead4">Take It Anywhere  ·  Portable Exports</text>
+
+  <rect x="52" y="576" width="265" height="30" rx="8" class="card"/>
+  <text x="184" y="595" class="t" text-anchor="middle"><tspan fill="#eef0f6" font-weight="700">Standalone HTML</tspan> · offline file://</text>
+
+  <rect x="331" y="576" width="265" height="30" rx="8" class="card"/>
+  <text x="463" y="595" class="t" text-anchor="middle"><tspan fill="#eef0f6" font-weight="700">Enriched .pptx</tspan> · with notes</text>
+
+  <rect x="610" y="576" width="265" height="30" rx="8" class="card"/>
+  <text x="742" y="595" class="t" text-anchor="middle"><tspan fill="#eef0f6" font-weight="700">Markdown Notes</tspan> · timed script</text>
+
+  <rect x="889" y="576" width="259" height="30" rx="8" class="card"/>
+  <text x="1018" y="595" class="t" text-anchor="middle"><tspan fill="#eef0f6" font-weight="700">Validated JSON</tspan> · deck schema</text>
+
+  <path d="M484 500 v38" class="flowTeal" marker-end="url(#arrowTeal)"/>
+</svg>
