@@ -10,6 +10,13 @@ HTML/CSS/JS front end; no R, Shiny or Quarto is involved.
 The sample talk is *All Teach All Learn — From Static Outputs to Living Instruments*
 (Ana Lima · Acme Corp, 20 Nov 2026). Its handcrafted original ships in `deck/`.
 
+## Preview
+
+| | |
+|---|---|
+| ![DeckForge Home & live stage](docs/screenshots/01-home-library.jpg)<br>**Home & live stage showcase** | ![PPTX Import & Theme Recreator](docs/screenshots/02-import-recreate.jpg)<br>**PPTX Import & Theme Recreator** |
+| ![Living HTML presentation](docs/screenshots/03-living-deck.jpg)<br>**Living HTML presentation (`deck/`)** | ![Present & Export Console](docs/screenshots/04-present-console.jpg)<br>**Present & Export Console** |
+
 ## Quick start
 
 ```bash
